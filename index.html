@@ -768,8 +768,12 @@ function showResult(o){
 }
 
 /* ---------------- undo ---------------- */
+var lastUndoAt = 0;   // double-click / double-fired undo logs only once
 function undoDecision(){
   if(running) return;
+  var now = Date.now();
+  if(now - lastUndoAt < 2000) return;
+  lastUndoAt = now;
   $("trail").innerHTML = '<div class="trail-empty">फैसला वापस लिया गया। ऊपर जानकारी सुधारकर “एजेंट चलाइए” फिर दबाइए।</div>';
   $("resultSlot").innerHTML = "";
   setState("फैसला वापस लिया गया", "किसान ने एजेंट का फैसला रद्द किया। जानकारी ऊपर वैसी की वैसी है — सुधारकर फिर चलाया जा सकता है।");
@@ -778,7 +782,10 @@ function undoDecision(){
 }
 function resetAll(){
   if(running) return;
-  undoDecision();
+  // clear the decision WITHOUT logging a second "undo" entry — reset logs once, below
+  $("trail").innerHTML = '<div class="trail-empty">फैसला वापस लिया गया। ऊपर जानकारी सुधारकर “एजेंट चलाइए” फिर दबाइए।</div>';
+  $("resultSlot").innerHTML = "";
+  lastRun = null;
   $("symText").value = ""; selectedCrop = ""; excluded = {};
   renderChips(); renderChecks();
   setState("तैयार है", "सब साफ़ कर दिया गया। कोई फैसला अभी नहीं लिया गया।");
