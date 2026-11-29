@@ -1,0 +1,13 @@
+# KisanSaathi Agent — demo video narration (Hindi, Roman script)
+# Voice: platform TTS, avocado_v2:MAI_03, language hi.
+# One line per video segment. Segment durations are set from the actual
+# audio lengths at assembly time (see assemble-video.sh).
+# Numbers were CORRECTED 29 Nov 2026 to match the shipped app:
+# seg4 rust demo = 100% (4/4 keywords), seg6 T08 vague = 0% (no match).
+seg1|KisanSaathi Agent. Ek aisa agent jo apna har faisla dikhata hai — kya samjha, kitna bharosa hai, aur kab woh khud peeche hat jaata hai.
+seg2|Kisaan apni fasal chunta hai, aur apni samasya apne shabdon mein likhta hai. Jaise — gehun ki pattiyon par narangi dhabbe hain.
+seg3|Agent chaar faisle dikhata hai. Pehla — fasal pehchanna. Dusra — lakshan milana, bharose ke saath. Teesra — kadam chunna: salah dena, sawal poochna, ya KVK ke paas bhejna. Chautha — mandi bhav janchna.
+seg4|Gehun mein gerua rog — chaaron lakshan mile, sau pratishat milan — agent ne salah di. Tamatar ke phal mein chhed — fruit borer — agent ne sahi pehchana.
+seg5|Aalu ki pichheti jhulsa gambhir samasya hai. Isliye salah ke saath agent ne turant KVK ka note bhi diya.
+seg6|Lekin jab jankari adhoori ho — jaise dhaan ke paudhe peele pad rahe hain — to agent andaza nahi lagata. Koi rog saaf nahi mila — bharosa shunya tha — isliye usne KVK ke paas bhej diya. Galat salah se behtar hai chup rehna.
+seg7|Har faisle ka hisab dikhta hai — agent kya janta hai, kahan se janta hai, aur salah galat lage to use wapas bhi liya ja sakta hai. KisanSaathi Agent — Team Abhi Yadav, StudentChakra Agentic-AI Hackathon.
