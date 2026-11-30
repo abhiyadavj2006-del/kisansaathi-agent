@@ -1,0 +1,132 @@
+{
+  "ranAt": "2026-11-30T02:29:46.261Z",
+  "total": 31,
+  "failed": 0,
+  "results": [
+    {
+      "ok": true,
+      "msg": "home loads with Hindi title — किसानसाथी एजेंट"
+    },
+    {
+      "ok": true,
+      "msg": "home states model calls = 0"
+    },
+    {
+      "ok": true,
+      "msg": "home has a 'how it fails' section"
+    },
+    {
+      "ok": true,
+      "msg": "demo=rust renders 4 decision cards — found 4"
+    },
+    {
+      "ok": true,
+      "msg": "demo=rust result shows 'गेरुआ रोग'"
+    },
+    {
+      "ok": true,
+      "msg": "demo=rust shows 'DEMO / SAMPLE'"
+    },
+    {
+      "ok": true,
+      "msg": "demo=borer renders 4 decision cards — found 4"
+    },
+    {
+      "ok": true,
+      "msg": "demo=borer result shows 'फल छेदक'"
+    },
+    {
+      "ok": true,
+      "msg": "demo=blight renders 4 decision cards — found 4"
+    },
+    {
+      "ok": true,
+      "msg": "demo=blight result shows 'पिछेती झुलसा'"
+    },
+    {
+      "ok": true,
+      "msg": "demo=blight shows 'तुरंत KVK'"
+    },
+    {
+      "ok": true,
+      "msg": "demo=blight shows '1240'"
+    },
+    {
+      "ok": true,
+      "msg": "demo=blight shows '1310'"
+    },
+    {
+      "ok": true,
+      "msg": "demo=unknown renders 4 decision cards — found 4"
+    },
+    {
+      "ok": true,
+      "msg": "demo=unknown result shows 'सूची से बाहर'"
+    },
+    {
+      "ok": true,
+      "msg": "demo=unknown shows 'KVK'"
+    },
+    {
+      "ok": true,
+      "msg": "demo=gibberish renders 4 decision cards — found 4"
+    },
+    {
+      "ok": true,
+      "msg": "demo=gibberish result shows 'KVK'"
+    },
+    {
+      "ok": true,
+      "msg": "demo=empty renders 4 decision cards — found 4"
+    },
+    {
+      "ok": true,
+      "msg": "demo=empty result shows 'पहले समस्या तो बताइए'"
+    },
+    {
+      "ok": true,
+      "msg": "demo=conflict renders 4 decision cards — found 4"
+    },
+    {
+      "ok": true,
+      "msg": "demo=conflict result shows 'दो रोग पास-पास हैं'"
+    },
+    {
+      "ok": true,
+      "msg": "demo=vague renders 4 decision cards — found 4"
+    },
+    {
+      "ok": true,
+      "msg": "demo=vague result shows 'KVK'"
+    },
+    {
+      "ok": true,
+      "msg": "clarify: 50% match asks one question (हाँ/नहीं buttons shown)"
+    },
+    {
+      "ok": true,
+      "msg": "clarify: after 'हाँ' the agent re-runs and advises गेरुआ रोग"
+    },
+    {
+      "ok": true,
+      "msg": "conflict: two disease choices offered — found 2"
+    },
+    {
+      "ok": true,
+      "msg": "conflict: farmer's choice leads to advice on that disease"
+    },
+    {
+      "ok": true,
+      "msg": "undo: decision withdrawn, trail cleared"
+    },
+    {
+      "ok": true,
+      "msg": "undo: correction logged in the सुधार-लॉग"
+    },
+    {
+      "ok": true,
+      "msg": "no console errors / page errors during the whole run"
+    }
+  ],
+  "consoleErrors": []
+}
