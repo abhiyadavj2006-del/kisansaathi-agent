@@ -47,7 +47,7 @@ var KB = {
       yesPhrase: "धब्बे आँख जैसे आकार के भूरे धब्बे हैं",
       advice: "खेत में पानी का स्तर बनाए रखें, यूरिया की अतिरिक्त खुराक रोकें। यह तेज़ी से फैलने वाला रोग है — फफूंदनाशक की पुष्टि KVK से तुरंत करें।" },
     { id: "r_bacterial", symptom: "पत्ते किनारों से पीले पड़कर सूख रहे हैं", name: "जीवाणु झुलसा", en: "Bacterial Leaf Blight", sev: "medium",
-      keywords: ["किनारों से पीले", "किनारों से सूख", "किनारे सूख", "किनारों से"],
+      keywords: ["किनारों से पीले", "किनारों से सूख", "किनारे सूख", "किनारों से", "पीले पड़"],
       clarify: "क्या पत्ते किनारों से पीले पड़कर अंदर की ओर सूख रहे हैं?",
       yesPhrase: "पत्ते किनारों से पीले पड़कर सूख रहे हैं",
       advice: "खेत का पानी दूसरे खेत में न जाने दें और नाइट्रोजन खाद संतुलित मात्रा में दें। प्रभावित हिस्से पर छिड़काव का निर्णय KVK से पूछकर लें।" },
@@ -62,7 +62,7 @@ var KB = {
       yesPhrase: "तना सड़ रहा है और पौधा आसानी से उखड़ जाता है",
       advice: "खेत से कुछ दिन पानी निकालकर मिट्टी सुखाएँ और सड़े पौधे हटाएँ। संतुलित खाद दें; अगले सीज़न में खेत की सफ़ाई पर विशेष ध्यान दें।" },
     { id: "r_zinc", symptom: "पत्ते पीले, पौधे छोटे/बौने रह गए", name: "ज़िंक की कमी", en: "Zinc Deficiency", sev: "low",
-      keywords: ["जिंक", "ज़िंक", "बौने पौधे", "पौधे छोटे रह"],
+      keywords: ["जिंक", "ज़िंक", "बौने पौधे", "पौधे छोटे रह गए", "पीले पड़"],
       clarify: "क्या पत्ते पीले हैं और पौधे बौने/छोटे रह गए हैं, जबकि कोई धब्बा या कीड़ा नहीं दिखता?",
       yesPhrase: "पौधे बौने रह गए हैं, जिंक की कमी लगती है",
       advice: "मिट्टी परीक्षण के आधार पर ज़िंक सल्फेट का प्रयोग करें। यह कमी है, रोग नहीं — इस पर रोग की दवा डालना पैसा बर्बाद करेगा।" }
@@ -168,22 +168,49 @@ function identifyCrop(input) {
 }
 
 /* ---------------- D2: symptom-to-issue matching (STRUCTURED SCORING) ----------------
-   Score = matched keyword phrases / total keyword phrases for that issue
-   (plain substring match on the raw Hindi text — no stemming, no model).
-   A ticked checkbox sets the score to 0.88 (farmer confirmed the symptom
-   text, but a tick alone is not 100% — the farmer may have ticked loosely).
+   Score = sum of keyword credits / total distinct keyword phrases for that issue.
+   - Nukta is stripped before matching: "जिंक" and "ज़िंक" are the same word
+     (counted once, not twice).
+   - Credit per keyword: full phrase found = 1; otherwise the fraction of the
+     phrase's words found in the text (so a vague "पौधे पीले पड़ रहे हैं" still
+     scores instead of 0%).
+   - A ticked checkbox sets the score to 0.88 (farmer confirmed the symptom
+     text, but a tick alone is not 100% — the farmer may have ticked loosely).
+   - A farmer's "हाँ" confirmation of the clarify question adds +0.35
+     (passed as confirmedIssueId) — the answer is the evidence the match lacked.
    NO model call is made here. */
-function matchSymptoms(cropId, text, checkedIds) {
+function normDev(s) { return (s || "").replace(/़/g, ""); }
+function kwCredit(kw, text) {
+  var k = normDev(kw), t = normDev(text);
+  if (t.indexOf(k) !== -1) return 1;
+  var words = k.split(/\s+/).filter(function (w) { return w.length >= 2; });
+  if (!words.length) return 0;
+  var found = 0;
+  words.forEach(function (w) { if (t.indexOf(w) !== -1) found++; });
+  return found / words.length;
+}
+function matchSymptoms(cropId, text, checkedIds, confirmedIssueId) {
   var issues = (KB[cropId] || {}).issues || [];
   var ranked = issues.map(function (it) {
-    var matched = [];
-    for (var k = 0; k < it.keywords.length; k++) {
-      if (text.indexOf(it.keywords[k]) !== -1) matched.push(it.keywords[k]);
-    }
-    var score = it.keywords.length ? matched.length / it.keywords.length : 0;
+    var seen = {};
+    var matched = [], partial = [], missed = [];
+    var creditSum = 0;
+    it.keywords.forEach(function (kw) {
+      var nk = normDev(kw);
+      if (seen[nk]) return; seen[nk] = true;   /* "जिंक"/"ज़िंक" = one keyword */
+      var c = kwCredit(kw, text);
+      creditSum += c;
+      if (c >= 1) matched.push(kw);
+      else if (c > 0) partial.push({ kw: kw, credit: c });
+      else missed.push(kw);
+    });
+    var n = Object.keys(seen).length;
+    var score = n ? creditSum / n : 0;
     var checked = checkedIds.indexOf(it.id) !== -1;
     if (checked && score < TICK_SCORE) score = TICK_SCORE;
-    return { id: it.id, issue: it.name, en: it.en, sev: it.sev, advice: it.advice, sym: it.symptom, clarify: it.clarify, yesPhrase: it.yesPhrase, score: score, matched: matched, keywords: it.keywords, checked: checked };
+    var confirmed = (it.id === confirmedIssueId);
+    if (confirmed) score = Math.min(1, score + 0.35);
+    return { id: it.id, issue: it.name, en: it.en, sev: it.sev, advice: it.advice, sym: it.symptom, clarify: it.clarify, yesPhrase: it.yesPhrase, score: score, matched: matched, partial: partial, missed: missed, keywords: it.keywords, checked: checked, confirmed: confirmed };
   });
   ranked.sort(function (a, b) { return b.score - a.score; });
   return ranked;
@@ -231,7 +258,7 @@ function runAgent(input) {
   var text = input.text || "";
   var hasInput = text.trim().length > 0 || (input.checkedIds && input.checkedIds.length > 0) || !!input.selectedCropId;
   var d1 = identifyCrop(input);
-  var ranked = d1.cropId ? matchSymptoms(d1.cropId, text, input.checkedIds || []) : [];
+  var ranked = d1.cropId ? matchSymptoms(d1.cropId, text, input.checkedIds || [], input.confirmedIssueId || null) : [];
   var d3 = selectAction(d1, ranked, hasInput);
   var d4 = mandiCheck(d1.cropId);
   return {

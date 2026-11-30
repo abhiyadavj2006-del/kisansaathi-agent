@@ -50,13 +50,13 @@ as working.
 
 - `index.html` — the app (single self-contained file)
 - `agent-engine.js` — the decision engine (same logic, also used by the tests)
-- `tests/run-tests.js` — 10 test cases + undo check; run with `node tests/run-tests.js`
+- `tests/run-tests.js` — 11 test cases + undo check; run with `node tests/run-tests.js`
 - `tests/test-results.json` — actual results from running the tests
 - `tests/verify-app.js` — Playwright browser verification of the shipped app
 - `tests/capture-frames.js` — captures the demo-video frames from the app
 - `DECISION_MAP.md` — the 4 typed decisions, and why the line is drawn there
 - `ACCOUNTABILITY.md` — state, sources, permissions, confidence policy, human handoff, undo path
-- `TESTS.md` — the 10 test cases with actual results + the recorded failure
+- `TESTS.md` — the 11 test cases with actual results + the fixed failure (T08) and the clarify-yes fix (T11)
 - `BUILD_TRAIL.md` — commits, decisions, dead ends, next pilot candidate
 - `demo-video/demo.mp4` — ~80-second recorded demo of the working flow
   (frames in `demo-video/frames/`, narration in `demo-video/narration.txt`)

@@ -116,13 +116,13 @@
       .btn-primary{ background:var(--green); color:#fff; }
       @media (prefers-color-scheme: dark){ .btn-primary{ color:#131a0c; } }
       .btn-ghost{ background:transparent; color:var(--green-deep); }
-      .btn[disabled]{ opacity:.55; cursor:wait; }
+      .btn[disabled]{ opacity:.55; cursor:wait; filter:saturate(.3) brightness(.96); }
 
       .demos{ margin-top:16px; border-top:1px dashed var(--line); padding-top:12px; }
       .demos p{ margin:0 0 8px; font-size:14.5px; color:var(--ink-soft); }
       .demos .row{ display:flex; flex-wrap:wrap; gap:7px; }
       .demobtn{
-        font-family:inherit; font-size:14.5px; cursor:pointer; min-height:38px;
+        font-family:inherit; font-size:14.5px; cursor:pointer; min-height:44px;
         padding:6px 12px; border-radius:999px; border:1px solid var(--earth);
         background:var(--earth-soft); color:var(--ink);
       }
@@ -198,6 +198,8 @@
       .statepill{ font-family:"Baloo 2",sans-serif; font-weight:700; background:var(--green-soft); border:1px solid var(--green); color:var(--green-deep); border-radius:999px; padding:2px 12px; display:inline-block; }
       #corrLog{ font-size:14px; color:var(--ink-soft); }
       #corrLog li{ margin:3px 0; }
+      .loglabel{ font-size:14px; margin:8px 0 2px; }
+      .kw.half{ background:var(--amber-soft); color:var(--amber); }
 
       .fails ul{ margin:6px 0; padding-left:20px; }
       .fails li{ margin:7px 0; font-size:15.5px; }
@@ -317,6 +319,7 @@
             <h3>सुधार / फैसला वापस लेना <span class="en">(Undo)</span></h3>
             <p>फैसला गलत लगा? किसान उसे <b>वापस ले सकता है</b> और जानकारी सुधारकर फिर चला सकता है। एजेंट का फैसला अंतिम नहीं है।</p>
             <p><button class="smallbtn" id="undoBtnAcct" type="button">↩ पिछला फैसला वापस लें</button></p>
+            <p class="loglabel"><b>सुधार-लॉग</b> <span class="en">(correction log)</span> — हर सुधार और वापस लेना यहाँ दर्ज होता है:</p>
             <ul id="corrLog"><li>अभी कोई सुधार दर्ज नहीं।</li></ul>
           </div>
         </div>
@@ -393,7 +396,7 @@ var KB = {
       yesPhrase:"धब्बे आँख जैसे आकार के भूरे धब्बे हैं",
       advice:"खेत में पानी का स्तर बनाए रखें, यूरिया की अतिरिक्त खुराक रोकें। यह तेज़ी से फैलने वाला रोग है — फफूंदनाशक की पुष्टि KVK से तुरंत करें।" },
     { id:"r_bacterial", symptom:"पत्ते किनारों से पीले पड़कर सूख रहे हैं", name:"जीवाणु झुलसा", en:"Bacterial Leaf Blight", sev:"medium",
-      keywords:["किनारों से पीले","किनारों से सूख","किनारे सूख","किनारों से"],
+      keywords:["किनारों से पीले","किनारों से सूख","किनारे सूख","किनारों से","पीले पड़"],
       clarify:"क्या पत्ते किनारों से पीले पड़कर अंदर की ओर सूख रहे हैं?",
       yesPhrase:"पत्ते किनारों से पीले पड़कर सूख रहे हैं",
       advice:"खेत का पानी दूसरे खेत में न जाने दें और नाइट्रोजन खाद संतुलित मात्रा में दें। प्रभावित हिस्से पर छिड़काव का निर्णय KVK से पूछकर लें।" },
@@ -408,7 +411,7 @@ var KB = {
       yesPhrase:"तना सड़ रहा है और पौधा आसानी से उखड़ जाता है",
       advice:"खेत से कुछ दिन पानी निकालकर मिट्टी सुखाएँ और सड़े पौधे हटाएँ। संतुलित खाद दें; अगले सीज़न में खेत की सफ़ाई पर विशेष ध्यान दें।" },
     { id:"r_zinc", symptom:"पत्ते पीले, पौधे छोटे/बौने रह गए", name:"ज़िंक की कमी", en:"Zinc Deficiency", sev:"low",
-      keywords:["जिंक","ज़िंक","बौने पौधे","पौधे छोटे रह"],
+      keywords:["जिंक","ज़िंक","बौने पौधे","पौधे छोटे रह गए","पीले पड़"],
       clarify:"क्या पत्ते पीले हैं और पौधे बौने/छोटे रह गए हैं, जबकि कोई धब्बा या कीड़ा नहीं दिखता?",
       yesPhrase:"पौधे बौने रह गए हैं, जिंक की कमी लगती है",
       advice:"मिट्टी परीक्षण के आधार पर ज़िंक सल्फेट का प्रयोग करें। यह कमी है, रोग नहीं — इस पर रोग की दवा डालना पैसा बर्बाद करेगा।" }
@@ -543,16 +546,44 @@ function detectCropInText(text){
   for(var i=0;i<UNSUPPORTED_NAMES.length;i++){ if(text.indexOf(UNSUPPORTED_NAMES[i]) !== -1) return { key:null, unsupported:UNSUPPORTED_NAMES[i] }; }
   return null;
 }
+/* ---------------- matching engine ---------------- */
+/* नुकता (़) हटाकर मिलाना: "जिंक" और "ज़िंक" एक ही शब्द हैं — दोनों अलग कीवर्ड गिने जाते तो किसान की एक ही वर्तनी आधी रह जाती।
+   कीवर्ड का श्रेय: पूरा वाक्यांश मिला = 1; वाक्यांश के आधे शब्द मिले = आधा — ताकि "पौधे पीले पड़ रहे हैं" जैसे अस्पष्ट लक्षण भी 0% न रहें।
+   किसान की "हाँ" पुष्टि = +35 भरोसा (सवाल का जवाब ही वह सबूत है जो मिलान में नहीं था)। */
+var confirmedIssueId = null;
+function normDev(s){ return (s || "").replace(/़/g, ""); }
+function kwCredit(kw, text){
+  var k = normDev(kw), t = normDev(text);
+  if(t.indexOf(k) !== -1) return 1;
+  var words = k.split(/\s+/).filter(function(w){ return w.length >= 2; });
+  if(!words.length) return 0;
+  var found = 0;
+  words.forEach(function(w){ if(t.indexOf(w) !== -1) found++; });
+  return found / words.length;
+}
 function scoreIssues(cropKey, text, ticks){
   var results = [];
   KB[cropKey].issues.forEach(function(iss){
     if(excluded[iss.id]) return;
-    var matched = [], missed = [];
-    iss.keywords.forEach(function(kw){ (text.indexOf(kw) !== -1 ? matched : missed).push(kw); });
-    var score = Math.round(matched.length / iss.keywords.length * 100);
+    var seen = {};
+    var matched = [], partial = [], missed = [];
+    var creditSum = 0;
+    iss.keywords.forEach(function(kw){
+      var nk = normDev(kw);
+      if(seen[nk]) return; seen[nk] = true;   /* "जिंक"/"ज़िंक" एक कीवर्ड */
+      var c = kwCredit(kw, text);
+      creditSum += c;
+      if(c >= 1) matched.push(kw);
+      else if(c > 0) partial.push({ kw: kw, credit: c });
+      else missed.push(kw);
+    });
+    var n = Object.keys(seen).length;
+    var score = n ? Math.round(creditSum / n * 100) : 0;
     var viaTick = ticks.indexOf(iss.id) !== -1;
     if(viaTick && score < 88){ score = 88; }
-    results.push({ issue:iss, score:score, matched:matched, missed:missed, viaTick:viaTick });
+    var confirmed = (iss.id === confirmedIssueId);
+    if(confirmed){ score = Math.min(100, score + 35); }
+    results.push({ issue:iss, score:score, matched:matched, partial:partial, missed:missed, viaTick:viaTick, confirmed:confirmed });
   });
   results.sort(function(a,b){ return b.score - a.score; });
   return results;
@@ -563,6 +594,7 @@ function runAgent(opts){
   opts = opts || {};
   if(running) return;
   stopSpeaking();
+  if(!opts.fromConfirm){ confirmedIssueId = null; }
   var text = $("symText").value.trim();
   var ticks = tickedIds();
   var trail = $("trail"); var resultSlot = $("resultSlot");
@@ -622,20 +654,33 @@ function runAgent(opts){
   var top = scored[0], second = scored[1];
   var d2extra = "";
   if(ticks.length){ d2extra = " टिक किए गए लक्षण सीधे अपने रोग से जोड़े गए (टिक = मज़बूत संकेत, स्कोर 88)।"; }
+  if(top && top.confirmed){ d2extra += " किसान की 'हाँ' पुष्टि (+35 भरोसा) जुड़ी है।"; }
   var candHTML = '<ul class="cand">' + scored.slice(0,3).map(function(s){
     return "<li><span>" + s.issue.name + " <span class='en'>(" + s.issue.en + ")</span> <span class='sev sev-" + s.issue.sev + "'>" + SEV_HI[s.issue.sev] + "</span></span><b>" + s.score + "%</b></li>";
   }).join("") + "</ul>";
   var kwHTML = "";
-  if(top && (top.matched.length || top.viaTick)){
+  if(top && (top.matched.length || top.partial.length || top.viaTick)){
+    /* टिक किया गया लक्षण = उस रोग के कीवर्ड मिले हुए गिने जाते हैं (टिक ही सबूत है);
+       आंशिक मिलान "आधा मिला" कहकर दिखाया जाता है, "नहीं मिला" कहकर नहीं। */
+    var dispMatched = top.matched.slice();
+    var dispPartial = top.partial.slice();
+    var dispMissed = top.missed.slice();
+    if(top.viaTick){
+      var seenKw = {};
+      dispMatched = [];
+      top.issue.keywords.forEach(function(k){ var nk = normDev(k); if(!seenKw[nk]){ seenKw[nk] = true; dispMatched.push(k); } });
+      dispPartial = []; dispMissed = [];
+    }
     kwHTML = '<div class="kwrow">' +
-      top.matched.map(function(k){ return '<span class="kw">✓ मिला: ' + k + "</span>"; }).join("") +
+      dispMatched.map(function(k){ return '<span class="kw">✓ मिला: ' + k + "</span>"; }).join("") +
+      dispPartial.map(function(p){ return '<span class="kw half">◐ आधा मिला: ' + p.kw + "</span>"; }).join("") +
       (top.viaTick ? '<span class="kw">✓ लक्षण टिक किया गया</span>' : "") +
-      top.missed.slice(0,3).map(function(k){ return '<span class="kw miss">नहीं मिला: ' + k + "</span>"; }).join("") + "</div>";
+      dispMissed.slice(0,3).map(function(k){ return '<span class="kw miss">नहीं मिला: ' + k + "</span>"; }).join("") + "</div>";
   }
   steps.push(stepHTML("D2","मिलान (Matching)",
     top && top.score > 0 ? ("सबसे पास: " + top.issue.name + " (" + top.issue.en + ")") : "कोई रोग साफ़ नहीं मिला",
     top ? top.score : 0,
-    "लिखे हुए लक्षण और टिक किए गए लक्षणों को " + KB[cropKey].name + " के " + KB[cropKey].issues.length + " नियमों से मिलाया गया — हर नियम के कीवर्ड गिने गए, स्कोर = मिले कीवर्ड ÷ कुल कीवर्ड।" + d2extra + candHTML + kwHTML));
+    "लिखे हुए लक्षण और टिक किए गए लक्षणों को " + KB[cropKey].name + " के " + KB[cropKey].issues.length + " नियमों से मिलाया गया — हर कीवर्ड का श्रेय: पूरा मिला = 1, आधा मिला = आधा; स्कोर = कुल श्रेय ÷ कीवर्ड।" + d2extra + candHTML + kwHTML));
 
   /* ---- D3: action selection (confidence policy) ---- */
   var d3title = "", d3reason = "", d3conf = top ? top.score : 0;
@@ -680,7 +725,7 @@ function runAgent(opts){
   var rows = KB[cropKey].mandi.map(function(m){ return "<tr><td>" + m[0] + "</td><td><b>₹" + m[1] + "</b> / क्विंटल</td></tr>"; }).join("");
   steps.push(stepHTML("D4","मंडी भाव जाँच (Demo Price Check)", KB[cropKey].name + " के डेमो भाव", null,
     "सलाह के साथ भाव की जानकारी इसलिए, ताकि किसान इलाज के साथ-साथ बिक्री/भंडारण का फैसला भी सोच सके। <b>ये भाव डेमो/सैंपल हैं, असली नहीं।</b>" +
-    '<table class="mandi"><tr><th>मंडी</th><th>भाव <span class="demo-tag">DEMO / SAMPLE</span></th></tr>' + rows + "</table>"));
+    '<table class="mandi"><tr><th>मंडी</th><th>भाव <span class="demo-tag">DEMO / SAMPLE</span></th></tr>' + rows + "</table>", true));
 
   finishRun(steps, outcome, opts);
 }
@@ -692,12 +737,12 @@ function adviceOutcome(s, cropKey, text, note){
     state:["सलाह दी गई","रोग: " + s.issue.name + " · मिलान " + s.score + "% · गंभीरता: " + SEV_HI[s.issue.sev] + "।"] };
 }
 
-function stepHTML(badge, type, title, conf, reason){
-  var confHTML = (conf === null || conf === undefined)
+function stepHTML(badge, type, title, conf, reason, noConf){
+  var confHTML = noConf ? "" : ((conf === null || conf === undefined)
     ? '<span class="conf none">भरोसा: —</span>'
-    : '<span class="conf">भरोसा ' + conf + "%</span>";
+    : '<span class="conf">भरोसा ' + conf + "%</span>");
   var barCls = conf >= 60 ? "" : (conf >= 35 ? " mid" : " low");
-  var bar = (conf === null || conf === undefined) ? "" :
+  var bar = (noConf || conf === null || conf === undefined) ? "" :
     '<div class="bar' + barCls + '"><i style="width:' + conf + '%"></i></div>';
   return '<div class="step"><div class="step-head"><span class="dbadge">' + badge + '</span>' +
     '<h3>' + title + '</h3>' + confHTML + '</div>' +
@@ -765,8 +810,9 @@ function showResult(o){
   if(yes) yes.addEventListener("click", function(){
     var ta = $("symText");
     ta.value = (ta.value.trim() ? ta.value.trim() + "। " : "") + o.issue.yesPhrase;
-    logCorrection("किसान ने सवाल का जवाब “हाँ” दिया — जानकारी जोड़कर एजेंट फिर चला");
-    runAgent({});
+    confirmedIssueId = o.issue.id;
+    logCorrection("किसान ने सवाल का जवाब “हाँ” दिया — पुष्टि से भरोसा +35 जुड़ा, एजेंट फिर चला");
+    runAgent({fromConfirm:true});
   });
   if(no) no.addEventListener("click", function(){
     excluded[o.issue.id] = true;
@@ -790,6 +836,7 @@ var lastUndoAt = 0;   // double-click / double-fired undo logs only once
 function undoDecision(){
   if(running) return;
   stopSpeaking();
+  confirmedIssueId = null;
   var now = Date.now();
   if(now - lastUndoAt < 2000) return;
   lastUndoAt = now;
@@ -802,6 +849,10 @@ function undoDecision(){
 function resetAll(){
   if(running) return;
   stopSpeaking();
+  confirmedIssueId = null;
+  setVoiceStatus("");
+  voiceOutOn = true;
+  if(speakerBtn){ speakerBtn.setAttribute("aria-pressed", "true"); speakerBtn.innerHTML = '🔊 Agent बोलेगा <span class="en">(जवाब सुनिए)</span>'; }
   // clear the decision WITHOUT logging a second "undo" entry — reset logs once, below
   $("trail").innerHTML = '<div class="trail-empty">फैसला वापस लिया गया। ऊपर जानकारी सुधारकर “एजेंट चलाइए” फिर दबाइए।</div>';
   $("resultSlot").innerHTML = "";
@@ -833,7 +884,6 @@ function applyDemo(name){
     var nodes = document.querySelectorAll(".symcheck");
     for(var i=0;i<nodes.length;i++){ nodes[i].checked = d.checks.indexOf(nodes[i].value) !== -1; }
   }
-  logCorrection("डेमो स्थिति खोली गई: " + d.label);
   runAgent({});
 }
 function renderDemos(){
@@ -961,7 +1011,7 @@ if(speakerBtn){
       speakerBtn.setAttribute("aria-pressed", String(voiceOutOn));
       speakerBtn.innerHTML = voiceOutOn
         ? '🔊 Agent बोलेगा <span class="en">(जवाब सुनिए)</span>'
-        : '🔇 Agent नहीं बोलेगा <span class="en">(सिर्फ लिखित जवाब)</span>';
+        : '🔕 Agent नहीं बोलेगा <span class="en">(सिर्फ लिखित जवाब)</span>';
       if(!voiceOutOn) stopSpeaking();
     });
   }
