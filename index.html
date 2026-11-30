@@ -102,6 +102,13 @@
       .checks-empty{ color:var(--ink-soft); font-size:15px; background:var(--card2); border:1px dashed var(--line); border-radius:10px; padding:10px 12px; }
 
       .runrow{ display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+      .voicerow{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:10px; }
+      .btn-mic{ background:var(--amber-soft); border-color:var(--amber); color:var(--ink); }
+      .btn-mic[aria-pressed="true"]{ background:var(--red-soft); border-color:var(--red); }
+      .btn-speaker{ background:var(--green-soft); border-color:var(--green); color:var(--green-deep); }
+      .btn-speaker[aria-pressed="false"]{ background:transparent; border-color:var(--line); color:var(--ink-soft); }
+      .voicestatus{ font-size:15px; color:var(--ink-soft); }
+      .voicenote{ font-size:14px; color:var(--ink-soft); margin:8px 0 0; }
       .btn{
         font-family:"Baloo 2",sans-serif; font-size:18px; font-weight:700; cursor:pointer;
         border-radius:10px; padding:10px 22px; min-height:48px; border:1.5px solid var(--green);
@@ -215,6 +222,7 @@
           भाषा समझने का काम <strong>हिंदी कीवर्ड मिलान + स्कोरिंग के नियमों</strong> से होता है (जो निश्चित है, वही नियम)।
           LLM जोड़ना भविष्य का कदम है — वह अभी <strong>काम नहीं करता</strong>, सिर्फ योजना है।
           मंडी भाव <strong>डेमो / सैंपल</strong> हैं, असली नहीं।
+          आवाज़ (voice): बोलकर बताना <strong>ब्राउज़र की speech recognition</strong> से होता है, और जवाब बोलकर देना <strong>ब्राउज़र की speech synthesis</strong> से — रिकॉर्डिंग कहीं नहीं भेजी जाती, सिर्फ लिखा हुआ लक्षण एजेंट को मिलता है।
         </div>
 
         <div class="story">
@@ -234,6 +242,13 @@
 
         <label class="flabel" for="symText">लक्षण अपने शब्दों में लिखिए <span class="en">(हिंदी में)</span></label>
         <textarea id="symText" lang="hi" placeholder="जैसे — पत्तों पर नारंगी धब्बे दिख रहे हैं, पौधे पीले पड़ रहे हैं…"></textarea>
+
+        <div class="voicerow">
+          <button class="btn btn-mic" id="micBtn" type="button" aria-pressed="false">🎙️ बोलकर बताइए <span class="en">(हिंदी में बोलिए)</span></button>
+          <button class="btn btn-speaker" id="speakerBtn" type="button" aria-pressed="true">🔊 Agent बोलेगा <span class="en">(जवाब सुनिए)</span></button>
+          <span class="voicestatus" id="voiceStatus" role="status" aria-live="polite"></span>
+        </div>
+        <p class="voicenote">बोलकर बताइए, एजेंट बोलकर जवाब देगा — दोनों आवाज़ें आपके ही ब्राउज़र (Chrome/Edge) में चलती हैं, कोई रिकॉर्डिंग कहीं नहीं भेजी जाती। माइक दबाकर बोलिए; बोलना खत्म होते ही एजेंट खुद चल जाएगा।</p>
 
         <span class="flabel">या लक्षण चुनिए <span class="en">(टिक करें — फसल चुनने पर सूची आएगी)</span></span>
         <div class="checks" id="checks"><div class="checks-empty">पहले ऊपर से फसल चुनिए, फिर उस फसल के लक्षण यहाँ दिखेंगे।</div></div>
@@ -317,6 +332,7 @@
           <li><b>बात बेमतलब या बहुत छोटी हो</b> — मिलान 35% से नीचे रहेगा तो यह अनुमान <b>नहीं</b> लगाएगा।</li>
           <li><b>दो रोगों के लक्षण मिलते-जुलते हों</b> — यह खुद एक चुनकर जोखिम नहीं लेगा; अलग पहचानने को कहेगा।</li>
           <li><b>फोटो से पहचान नहीं होती</b> — सिर्फ लिखा हुआ विवरण चलता है; फोटो-आधारित पहचान इसमें है ही नहीं।</li>
+          <li><b>आवाज़ सिर्फ Chrome/Edge में चलती है</b> — दूसरे ब्राउज़र में माइक बटन काम नहीं करेगा; तब लिखना ही रास्ता है। माइक की इजाज़त न मिले तो भी आवाज़ नहीं चलेगी। जवाब बोलकर देना भी उसी ब्राउज़र की हिंदी आवाज़ पर निर्भर है — हिंदी आवाज़ न हो तो सिर्फ लिखित जवाब मिलेगा।</li>
           <li><b>कोई LLM नहीं है</b> — भाषा की गहरी समझ, संदर्भ या नई बीमारी की जानकारी इसमें नहीं है। नियम-कोश के बाहर का रोग यह नहीं पकड़ेगा। LLM जोड़ना भविष्य का कदम है, अभी का दावा नहीं।</li>
           <li><b>मंडी भाव डेमो हैं</b> — बिक्री का फैसला इन पर न लें; असली भाव मंडी या आधिकारिक स्रोत से जाँचें।</li>
           <li><b>सलाह नियम-आधारित सामान्य जानकारी है</b>, खेत की असली जाँच नहीं। ज़मीन पर हालत अलग हो तो KVK अधिकारी की बात ही अंतिम मानें।</li>
@@ -546,6 +562,7 @@ function scoreIssues(cropKey, text, ticks){
 function runAgent(opts){
   opts = opts || {};
   if(running) return;
+  stopSpeaking();
   var text = $("symText").value.trim();
   var ticks = tickedIds();
   var trail = $("trail"); var resultSlot = $("resultSlot");
@@ -765,12 +782,14 @@ function showResult(o){
     });
   }
   if(slot.scrollIntoView && window.innerWidth < 700){ slot.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block:"nearest" }); }
+  speakResult(o);
 }
 
 /* ---------------- undo ---------------- */
 var lastUndoAt = 0;   // double-click / double-fired undo logs only once
 function undoDecision(){
   if(running) return;
+  stopSpeaking();
   var now = Date.now();
   if(now - lastUndoAt < 2000) return;
   lastUndoAt = now;
@@ -782,6 +801,7 @@ function undoDecision(){
 }
 function resetAll(){
   if(running) return;
+  stopSpeaking();
   // clear the decision WITHOUT logging a second "undo" entry — reset logs once, below
   $("trail").innerHTML = '<div class="trail-empty">फैसला वापस लिया गया। ऊपर जानकारी सुधारकर “एजेंट चलाइए” फिर दबाइए।</div>';
   $("resultSlot").innerHTML = "";
@@ -824,6 +844,127 @@ function renderDemos(){
     b.addEventListener("click", function(){ applyDemo(k); });
     row.appendChild(b);
   });
+}
+
+/* ---------------- voice input ---------------- */
+var micBtn = $("micBtn"), voiceStatus = $("voiceStatus");
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+var rec = null, listening = false;
+var sessionFinal = "", voiceError = false;
+var MIC_LABEL = '🎙️ बोलकर बताइए <span class="en">(हिंदी में बोलिए)</span>';
+function setVoiceStatus(msg){ if(voiceStatus) voiceStatus.textContent = msg; }
+function micStopUI(){
+  listening = false;
+  if(micBtn){ micBtn.setAttribute("aria-pressed", "false"); micBtn.innerHTML = MIC_LABEL; }
+}
+if(!SR){
+  if(micBtn) micBtn.disabled = true;
+  setVoiceStatus("इस ब्राउज़र में आवाज़ से लिखना नहीं चलता — ऊपर बॉक्स में लिखिए।");
+} else if(micBtn){
+  micBtn.addEventListener("click", function(){
+    if(listening){ try{ rec.stop(); }catch(e){} return; }
+    stopSpeaking();
+    rec = new SR();
+    rec.lang = "hi-IN";
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    sessionFinal = ""; voiceError = false;
+    rec.onresult = function(ev){
+      var finalText = "", interim = "";
+      for(var i = ev.resultIndex; i < ev.results.length; i++){
+        if(ev.results[i].isFinal) finalText += ev.results[i][0].transcript;
+        else interim += ev.results[i][0].transcript;
+      }
+      var ta = $("symText");
+      if(finalText){
+        sessionFinal += (sessionFinal ? " " : "") + finalText.trim();
+        ta.value = (ta.value.trim() ? ta.value.trim() + " " : "") + finalText.trim();
+        setVoiceStatus("सुना गया: “" + finalText.trim() + "”");
+      } else if(interim){
+        setVoiceStatus("सुन रहा हूँ… " + interim);
+      }
+    };
+    rec.onerror = function(ev){
+      voiceError = true;
+      micStopUI();
+      if(ev.error === "not-allowed" || ev.error === "service-not-allowed"){
+        setVoiceStatus("माइक की इजाज़त नहीं मिली — ब्राउज़र में माइक ऑन करके फिर कोशिश कीजिए, या लिखिए।");
+      } else if(ev.error === "no-speech"){
+        setVoiceStatus("कुछ सुनाई नहीं दिया — फिर से बोलिए, या लिखिए।");
+      } else {
+        setVoiceStatus("आवाज़ नहीं चली (" + ev.error + ") — लिखकर बताइए।");
+      }
+    };
+    rec.onend = function(){
+      micStopUI();
+      /* voice-to-voice: बोलना खत्म होते ही एजेंट खुद चल जाए */
+      if(!voiceError && sessionFinal.trim()){
+        setVoiceStatus("सुना गया — एजेंट चल रहा है…");
+        excluded = {};
+        runAgent({});
+      }
+    };
+    try{
+      rec.start();
+      listening = true;
+      micBtn.setAttribute("aria-pressed", "true");
+      micBtn.textContent = "■ सुन रहा हूँ… रोकने के लिए दबाइए";
+      setVoiceStatus("सुन रहा हूँ… हिंदी में लक्षण बोलिए।");
+    }catch(e){
+      setVoiceStatus("आवाज़ शुरू नहीं हुई — लिखकर बताइए।");
+    }
+  });
+}
+
+/* ---------------- voice output (agent speaks the answer) ---------------- */
+var speakerBtn = $("speakerBtn");
+var voiceOutOn = true;
+var hindiVoice = null;
+function pickHindiVoice(){
+  if(!("speechSynthesis" in window)) return;
+  var voices = window.speechSynthesis.getVoices();
+  for(var i = 0; i < voices.length; i++){
+    if(voices[i].lang && voices[i].lang.toLowerCase().indexOf("hi") === 0){ hindiVoice = voices[i]; return; }
+  }
+  hindiVoice = null;
+}
+if("speechSynthesis" in window){
+  pickHindiVoice();
+  if(window.speechSynthesis.onvoiceschanged !== undefined){
+    window.speechSynthesis.onvoiceschanged = pickHindiVoice;
+  }
+}
+function stopSpeaking(){ try{ if("speechSynthesis" in window) window.speechSynthesis.cancel(); }catch(e){} }
+function stripTags(html){ return (html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(); }
+function speakResult(o){
+  if(!voiceOutOn || !("speechSynthesis" in window)) return;
+  var text = stripTags(o.title) + ". " + stripTags(o.body);
+  if(o.kind === "clarify" && o.question) text += " सवाल: " + stripTags(o.question);
+  if(o.urgent) text += " तुरंत KVK नोट: यह गंभीर मामला है — आज ही KVK के कृषि अधिकारी से संपर्क करें।";
+  if(!text.trim()) return;
+  try{
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "hi-IN";
+    u.rate = 0.95;
+    if(hindiVoice) u.voice = hindiVoice;
+    window.speechSynthesis.speak(u);
+  }catch(e){ /* बोलना न चला तो लिखा हुआ जवाब तो है ही */ }
+}
+if(speakerBtn){
+  if(!("speechSynthesis" in window)){
+    speakerBtn.disabled = true;
+    speakerBtn.textContent = "🔇 इस ब्राउज़र में बोलना नहीं चलता";
+  } else {
+    speakerBtn.addEventListener("click", function(){
+      voiceOutOn = !voiceOutOn;
+      speakerBtn.setAttribute("aria-pressed", String(voiceOutOn));
+      speakerBtn.innerHTML = voiceOutOn
+        ? '🔊 Agent बोलेगा <span class="en">(जवाब सुनिए)</span>'
+        : '🔇 Agent नहीं बोलेगा <span class="en">(सिर्फ लिखित जवाब)</span>';
+      if(!voiceOutOn) stopSpeaking();
+    });
+  }
 }
 
 /* ---------------- init ---------------- */

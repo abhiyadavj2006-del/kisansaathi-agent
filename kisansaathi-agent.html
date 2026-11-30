@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>किसानसाथी एजेंट — KisanSaathi Agent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      :root{
+        --bg:#f3efdd; --bg2:#ece5cb; --card:#fffdf2; --card2:#f8f3df;
+        --ink:#26301a; --ink-soft:#55603f; --line:#d8cfa8;
+        --green:#2f6b1e; --green-deep:#1e4d12; --green-soft:#e2edcf;
+        --earth:#8a5a2b; --earth-soft:#f3e3c8;
+        --amber:#9a6a00; --amber-soft:#fbeecb;
+        --red:#a52a1a; --red-soft:#f9ddd4;
+        --shadow:0 2px 0 rgba(90,74,20,.12), 0 10px 24px rgba(90,74,20,.08);
+        --radius:14px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#161c10; --bg2:#10150b; --card:#222b18; --card2:#1c2513;
+          --ink:#e9ecd7; --ink-soft:#b3bc9c; --line:#3d4a2a;
+          --green:#9ccc65; --green-deep:#c5e1a5; --green-soft:#2c3d1e;
+          --earth:#d9a45b; --earth-soft:#3a2f1a;
+          --amber:#e8bc55; --amber-soft:#3d3316;
+          --red:#ef9a8a; --red-soft:#40231d;
+          --shadow:0 2px 0 rgba(0,0,0,.3), 0 10px 24px rgba(0,0,0,.25);
+        }
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0; background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+        color:var(--ink);
+        font-family:"Noto Sans Devanagari", system-ui, sans-serif;
+        font-size:16.5px; line-height:1.65;
+      }
+      h1,h2,h3,.display{ font-family:"Baloo 2","Noto Sans Devanagari",sans-serif; line-height:1.25; }
+      .wrap{ max-width:880px; margin:0 auto; padding:18px 16px 56px; }
+      a{ color:var(--green); }
+      .en{ font-size:.82em; color:var(--ink-soft); font-weight:500; }
+
+      /* ---------- header ---------- */
+      header.hero{ padding:10px 2px 4px; }
+      .hero h1{ font-size:clamp(30px,6vw,44px); margin:0 0 2px; color:var(--green-deep); font-weight:800; }
+      .hero .tag{ font-size:clamp(16px,3.4vw,19px); margin:0; color:var(--ink); max-width:34em; }
+      .hero .sub{ color:var(--ink-soft); margin:6px 0 0; font-size:15px; }
+
+      .honest{
+        margin-top:16px; background:var(--earth-soft); border:1.5px dashed var(--earth);
+        border-radius:var(--radius); padding:12px 14px; font-size:15px;
+      }
+      .honest strong{ color:var(--earth); }
+      .honest .big{ font-family:"Baloo 2",sans-serif; font-size:18px; }
+
+      .story{
+        margin-top:14px; background:var(--card); border:1px solid var(--line);
+        border-left:6px solid var(--green); border-radius:10px; padding:12px 14px; font-size:15.5px;
+        box-shadow:var(--shadow);
+      }
+      .story b{ color:var(--green-deep); }
+
+      /* ---------- cards & sections ---------- */
+      section.card{
+        background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+        padding:18px 16px; margin-top:18px; box-shadow:var(--shadow);
+      }
+      section.card > h2{ margin:0 0 4px; font-size:23px; color:var(--green-deep); }
+      section.card > .lead{ margin:0 0 12px; color:var(--ink-soft); font-size:15px; }
+      label.flabel{ display:block; font-weight:700; margin:14px 0 6px; font-family:"Baloo 2",sans-serif; font-size:17px; }
+      label.flabel:first-of-type{ margin-top:2px; }
+
+      .cropchips{ display:flex; flex-wrap:wrap; gap:8px; }
+      .chip{
+        font-family:inherit; font-size:16px; font-weight:600; cursor:pointer;
+        padding:9px 16px; min-height:44px; border-radius:999px;
+        border:1.5px solid var(--green); background:var(--card); color:var(--green-deep);
+      }
+      .chip[aria-pressed="true"]{ background:var(--green); color:#fff; }
+      @media (prefers-color-scheme: dark){ .chip[aria-pressed="true"]{ color:#131a0c; } }
+
+      textarea{
+        width:100%; min-height:104px; resize:vertical; padding:12px;
+        font-family:inherit; font-size:16.5px; color:var(--ink);
+        background:var(--card2); border:1.5px solid var(--line); border-radius:10px;
+      }
+      textarea:focus, .chip:focus-visible, button:focus-visible{ outline:3px solid var(--amber); outline-offset:1px; }
+
+      .checks{ display:grid; gap:8px; }
+      @media (min-width:640px){ .checks{ grid-template-columns:1fr 1fr; } }
+      .check{
+        display:flex; gap:10px; align-items:flex-start; cursor:pointer;
+        background:var(--card2); border:1px solid var(--line); border-radius:10px;
+        padding:10px 12px; min-height:44px; font-size:15.5px;
+      }
+      .check input{ width:22px; height:22px; margin-top:3px; accent-color:var(--green); flex:none; }
+      .checks-empty{ color:var(--ink-soft); font-size:15px; background:var(--card2); border:1px dashed var(--line); border-radius:10px; padding:10px 12px; }
+
+      .runrow{ display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+      .voicerow{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:10px; }
+      .btn-mic{ background:var(--amber-soft); border-color:var(--amber); color:var(--ink); }
+      .btn-mic[aria-pressed="true"]{ background:var(--red-soft); border-color:var(--red); }
+      .btn-speaker{ background:var(--green-soft); border-color:var(--green); color:var(--green-deep); }
+      .btn-speaker[aria-pressed="false"]{ background:transparent; border-color:var(--line); color:var(--ink-soft); }
+      .voicestatus{ font-size:15px; color:var(--ink-soft); }
+      .voicenote{ font-size:14px; color:var(--ink-soft); margin:8px 0 0; }
+      .btn{
+        font-family:"Baloo 2",sans-serif; font-size:18px; font-weight:700; cursor:pointer;
+        border-radius:10px; padding:10px 22px; min-height:48px; border:1.5px solid var(--green);
+      }
+      .btn-primary{ background:var(--green); color:#fff; }
+      @media (prefers-color-scheme: dark){ .btn-primary{ color:#131a0c; } }
+      .btn-ghost{ background:transparent; color:var(--green-deep); }
+      .btn[disabled]{ opacity:.55; cursor:wait; }
+
+      .demos{ margin-top:16px; border-top:1px dashed var(--line); padding-top:12px; }
+      .demos p{ margin:0 0 8px; font-size:14.5px; color:var(--ink-soft); }
+      .demos .row{ display:flex; flex-wrap:wrap; gap:7px; }
+      .demobtn{
+        font-family:inherit; font-size:14.5px; cursor:pointer; min-height:38px;
+        padding:6px 12px; border-radius:999px; border:1px solid var(--earth);
+        background:var(--earth-soft); color:var(--ink);
+      }
+
+      /* ---------- decision trail ---------- */
+      .trail-empty{ color:var(--ink-soft); font-size:15.5px; border:1.5px dashed var(--line); border-radius:10px; padding:14px; text-align:center; }
+      .step{
+        border:1px solid var(--line); border-radius:12px; padding:13px 14px; margin-top:12px;
+        background:var(--card2);
+      }
+      .step-head{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+      .dbadge{
+        font-family:"Baloo 2",sans-serif; font-weight:800; font-size:14px; letter-spacing:.02em;
+        background:var(--green); color:#fff; border-radius:7px; padding:3px 9px;
+      }
+      @media (prefers-color-scheme: dark){ .dbadge{ color:#131a0c; } }
+      .step-type{ font-size:13px; font-weight:700; color:var(--earth); text-transform:none; }
+      .step h3{ margin:0; font-size:18.5px; flex:1 1 auto; }
+      .conf{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:17px; color:var(--green-deep); white-space:nowrap; }
+      .conf.none{ color:var(--ink-soft); font-size:14px; }
+      .bar{ height:10px; border-radius:99px; background:var(--bg2); border:1px solid var(--line); margin:9px 0 4px; overflow:hidden; }
+      .bar > i{ display:block; height:100%; background:var(--green); border-radius:99px; transition:width .5s ease; }
+      .bar.mid > i{ background:var(--amber); }
+      .bar.low > i{ background:var(--red); }
+      .step p{ margin:6px 0 0; font-size:15.5px; }
+      .step .why{ color:var(--ink-soft); font-size:14.5px; }
+      .kwrow{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+      .kw{ font-size:13.5px; background:var(--green-soft); border:1px solid var(--line); border-radius:999px; padding:2px 10px; }
+      .kw.miss{ background:transparent; color:var(--ink-soft); border-style:dashed; }
+      .cand{ margin:8px 0 0; padding:0; list-style:none; font-size:15px; }
+      .cand li{ display:flex; justify-content:space-between; gap:10px; padding:5px 0; border-bottom:1px dashed var(--line); }
+      .cand li:last-child{ border-bottom:none; }
+      .sev{ font-size:13px; font-weight:700; padding:1px 8px; border-radius:99px; white-space:nowrap; }
+      .sev-high{ background:var(--red-soft); color:var(--red); }
+      .sev-medium{ background:var(--amber-soft); color:var(--amber); }
+      .sev-low{ background:var(--green-soft); color:var(--green-deep); }
+      .thinking{ color:var(--ink-soft); font-size:15px; margin-top:12px; }
+      .thinking::after{ content:"…"; animation:dots 1s steps(3) infinite; }
+      @keyframes dots{ 0%{content:""} 33%{content:"."} 66%{content:".."} 100%{content:"..."} }
+      @media (prefers-reduced-motion: reduce){ .bar > i{ transition:none; } .thinking::after{ animation:none; content:"..."; } }
+
+      /* ---------- result ---------- */
+      .result{ border-radius:12px; padding:15px 16px; margin-top:14px; border:1.5px solid; }
+      .result h3{ margin:0 0 6px; font-size:21px; }
+      .result p{ margin:6px 0; font-size:16px; }
+      .result-advice{ background:var(--green-soft); border-color:var(--green); }
+      .result-clarify,.result-disambiguate{ background:var(--amber-soft); border-color:var(--amber); }
+      .result-escalate,.result-noinput{ background:var(--red-soft); border-color:var(--red); }
+      .urgent{
+        margin-top:10px; background:var(--card); border:1.5px solid var(--red); border-radius:10px;
+        padding:10px 12px; font-size:15.5px;
+      }
+      .urgent b{ color:var(--red); }
+      .result .row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+      .smallbtn{
+        font-family:inherit; font-size:15px; font-weight:600; cursor:pointer; min-height:44px;
+        padding:8px 14px; border-radius:9px; border:1.5px solid var(--green);
+        background:var(--card); color:var(--green-deep);
+      }
+      .mandi{ width:100%; border-collapse:collapse; margin-top:8px; font-size:15.5px; }
+      .mandi th,.mandi td{ text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); }
+      .mandi th{ font-family:"Baloo 2",sans-serif; }
+      .demo-tag{ font-size:12.5px; font-weight:700; background:var(--earth); color:#fff; border-radius:5px; padding:2px 7px; vertical-align:middle; }
+
+      /* ---------- accountability ---------- */
+      .acct{ display:grid; gap:10px; }
+      @media (min-width:640px){ .acct{ grid-template-columns:1fr 1fr; } }
+      .acct .cell{ background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:12px 13px; font-size:15px; }
+      .acct .cell h3{ margin:0 0 4px; font-size:16.5px; color:var(--green-deep); }
+      .acct .cell p{ margin:4px 0; }
+      .acct ul{ margin:4px 0; padding-left:20px; }
+      .acct li{ margin:2px 0; }
+      .statepill{ font-family:"Baloo 2",sans-serif; font-weight:700; background:var(--green-soft); border:1px solid var(--green); color:var(--green-deep); border-radius:999px; padding:2px 12px; display:inline-block; }
+      #corrLog{ font-size:14px; color:var(--ink-soft); }
+      #corrLog li{ margin:3px 0; }
+
+      .fails ul{ margin:6px 0; padding-left:20px; }
+      .fails li{ margin:7px 0; font-size:15.5px; }
+      .fails b{ color:var(--red); }
+
+      footer{ margin-top:22px; color:var(--ink-soft); font-size:14px; text-align:center; }
+      footer .card{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; text-align:left; box-shadow:var(--shadow); }
+      footer p{ margin:5px 0; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header class="hero">
+        <h1>🌾 किसानसाथी एजेंट</h1>
+        <p class="tag">फसल बीमार लगे तो किसान अकेले फैसला न करे — एजेंट लक्षण पढ़कर बताएगा: <b>सलाह दूँ, एक सवाल पूछूँ, या मामला KVK अधिकारी को भेजूँ।</b></p>
+        <p class="sub">हर फैसला सामने दिखेगा — कौन-सा नियम लगा, कितना भरोसा है, और क्यों। <span class="en">A visible decision trail: D1 → D2 → D3 → D4</span></p>
+
+        <div class="honest" role="note">
+          <span class="big">ईमानदारी से, पहले ही बता दें:</span><br />
+          इस बिल्ड में <strong>कोई AI मॉडल (LLM) नहीं जुड़ा है — मॉडल कॉल = 0।</strong>
+          भाषा समझने का काम <strong>हिंदी कीवर्ड मिलान + स्कोरिंग के नियमों</strong> से होता है (जो निश्चित है, वही नियम)।
+          LLM जोड़ना भविष्य का कदम है — वह अभी <strong>काम नहीं करता</strong>, सिर्फ योजना है।
+          मंडी भाव <strong>डेमो / सैंपल</strong> हैं, असली नहीं।
+          आवाज़ (voice): बोलकर बताना <strong>ब्राउज़र की speech recognition</strong> से होता है, और जवाब बोलकर देना <strong>ब्राउज़र की speech synthesis</strong> से — रिकॉर्डिंग कहीं नहीं भेजी जाती, सिर्फ लिखा हुआ लक्षण एजेंट को मिलता है।
+        </div>
+
+        <div class="story">
+          <b>असली घटना, जिससे यह बना:</b> केसवपुर पच पोखरा के किसान <b>प्रह्लाद</b> (गेहूं) ने पिछली बार गलत दवा डाल दी थी — फसल का <b>20% नुकसान</b> हो गया।
+          28–29 नवंबर 2026 को 5 किसानों से हुई असली बातचीत से समझ आया: दिक्कत दवा की नहीं, <b>समय पर सही फैसले</b> की है।
+          यह एजेंट उसी फैसले में मदद के लिए है — और गलत होने पर चुपचाप अनुमान लगाने की जगह <b>KVK को भेजना</b> इसकी पहली शर्त है।
+        </div>
+      </header>
+
+      <!-- ============ INPUT ============ -->
+      <section class="card" aria-labelledby="h-input">
+        <h2 id="h-input">1. अपनी समस्या बताइए</h2>
+        <p class="lead">फसल चुनिए और लक्षण अपने शब्दों में हिंदी में लिखिए। लिखना मुश्किल हो तो नीचे के लक्षणों पर ✓ लगाइए — दोनों साथ भी चलेगा।</p>
+
+        <span class="flabel" id="cropLabel">फसल चुनिए <span class="en">(सिर्फ 5 फसलें समर्थित हैं)</span></span>
+        <div class="cropchips" role="group" aria-labelledby="cropLabel" id="cropChips"></div>
+
+        <label class="flabel" for="symText">लक्षण अपने शब्दों में लिखिए <span class="en">(हिंदी में)</span></label>
+        <textarea id="symText" lang="hi" placeholder="जैसे — पत्तों पर नारंगी धब्बे दिख रहे हैं, पौधे पीले पड़ रहे हैं…"></textarea>
+
+        <div class="voicerow">
+          <button class="btn btn-mic" id="micBtn" type="button" aria-pressed="false">🎙️ बोलकर बताइए <span class="en">(हिंदी में बोलिए)</span></button>
+          <button class="btn btn-speaker" id="speakerBtn" type="button" aria-pressed="true">🔊 Agent बोलेगा <span class="en">(जवाब सुनिए)</span></button>
+          <span class="voicestatus" id="voiceStatus" role="status" aria-live="polite"></span>
+        </div>
+        <p class="voicenote">बोलकर बताइए, एजेंट बोलकर जवाब देगा — दोनों आवाज़ें आपके ही ब्राउज़र (Chrome/Edge) में चलती हैं, कोई रिकॉर्डिंग कहीं नहीं भेजी जाती। माइक दबाकर बोलिए; बोलना खत्म होते ही एजेंट खुद चल जाएगा।</p>
+
+        <span class="flabel">या लक्षण चुनिए <span class="en">(टिक करें — फसल चुनने पर सूची आएगी)</span></span>
+        <div class="checks" id="checks"><div class="checks-empty">पहले ऊपर से फसल चुनिए, फिर उस फसल के लक्षण यहाँ दिखेंगे।</div></div>
+
+        <div class="runrow">
+          <button class="btn btn-primary" id="runBtn" type="button">▶ एजेंट चलाइए</button>
+          <button class="btn btn-ghost" id="undoBtnTop" type="button">↩ सब साफ़ करके फिर से</button>
+        </div>
+
+        <div class="demos">
+          <p>डेमो स्थितियाँ — हर रास्ता सीधे आज़माने के लिए (लिंक में <b>?demo=</b> भी चलता है):</p>
+          <div class="row" id="demoRow"></div>
+        </div>
+      </section>
+
+      <!-- ============ DECISION TRAIL ============ -->
+      <section class="card" aria-labelledby="h-trail">
+        <h2 id="h-trail">2. एजेंट के फैसले — लाइव ट्रेल</h2>
+        <p class="lead">एजेंट एक-एक करके फैसला लेता है और हर फैसले का <b>प्रकार, भरोसा (confidence) और कारण</b> यहीं दिखता है। कुछ छिपा नहीं है।</p>
+        <div id="trail"><div class="trail-empty">अभी कोई फैसला नहीं हुआ। ऊपर समस्या लिखकर “एजेंट चलाइए” दबाइए।</div></div>
+        <div id="resultSlot"></div>
+      </section>
+
+      <!-- ============ ACCOUNTABILITY ============ -->
+      <section class="card" aria-labelledby="h-acct">
+        <h2 id="h-acct">3. जवाबदेही <span class="en">(Accountability)</span></h2>
+        <p class="lead">एजेंट किस हालत में है, जानकारी कहाँ से आई, उसे क्या अनुमति है, और गलत लगे तो किसान क्या कर सकता है — सब यहाँ लिखा है।</p>
+        <div class="acct">
+          <div class="cell">
+            <h3>वर्तमान स्थिति <span class="en">(State)</span></h3>
+            <p><span class="statepill" id="statePill">तैयार है</span></p>
+            <p id="stateNote">कोई फैसला अभी नहीं लिया गया।</p>
+          </div>
+          <div class="cell">
+            <h3>जानकारी के स्रोत <span class="en">(Sources)</span></h3>
+            <ul>
+              <li>लक्षण→रोग के नियम: इस पेज में लिखा नियम-आधारित ज्ञानकोश (5 फसलें)।</li>
+              <li>समस्या की समझ: 28–29 नवं. 2026 को 5 किसानों से असली बातचीत (केसवपुर पच पोखरा)।</li>
+              <li>मंडी भाव: <b>डेमो डेटा</b> — असली भाव नहीं।</li>
+              <li>कोई इंटरनेट खोज या मॉडल जवाब नहीं — मॉडल कॉल = 0।</li>
+            </ul>
+          </div>
+          <div class="cell">
+            <h3>अनुमतियाँ <span class="en">(Permissions)</span></h3>
+            <ul>
+              <li>आपकी लिखी बात <b>इसी पेज में रहती है</b> — कहीं भेजी नहीं जाती।</li>
+              <li>एजेंट अपने-आप कोई कॉल, मैसेज या खरीद <b>नहीं</b> करता।</li>
+              <li>एजेंट दवा की खुराक (dose) नहीं बताता — दवा की पुष्टि KVK / अधिकृत विक्रेता से।</li>
+            </ul>
+          </div>
+          <div class="cell">
+            <h3>भरोसे की नीति <span class="en">(Confidence policy)</span></h3>
+            <ul>
+              <li><b>60% या ऊपर</b> मिलान → सलाह दी जाएगी।</li>
+              <li><b>35–60%</b> → पहले <b>एक सवाल</b> पूछा जाएगा।</li>
+              <li><b>35% से नीचे</b> → अनुमान नहीं — मामला <b>KVK</b> को।</li>
+              <li>दो रोग <b>5% के अंदर</b> पास-पास और दोनों 60%+ → खुद नहीं चुनेगा, <b>अलग करने को कहेगा</b>।</li>
+              <li><b>गंभीर (high)</b> रोग पर सलाह के साथ हमेशा <b>तुरंत KVK नोट</b> जुड़ेगा।</li>
+            </ul>
+          </div>
+          <div class="cell">
+            <h3>मानव सहायता <span class="en">(Human handoff — KVK)</span></h3>
+            <p>अनिश्चित या गंभीर मामला <b>कृषि विज्ञान केंद्र (KVK)</b> के कृषि अधिकारी के पास जाता है। यह एजेंट अधिकारी की जगह नहीं लेता — यह सिर्फ सही समय पर सही दरवाज़े तक पहुँचाता है। प्रह्लाद वाली गलती (गलत दवा, 20% नुकसान) दोबारा न हो, यही इसका काम है।</p>
+          </div>
+          <div class="cell">
+            <h3>सुधार / फैसला वापस लेना <span class="en">(Undo)</span></h3>
+            <p>फैसला गलत लगा? किसान उसे <b>वापस ले सकता है</b> और जानकारी सुधारकर फिर चला सकता है। एजेंट का फैसला अंतिम नहीं है।</p>
+            <p><button class="smallbtn" id="undoBtnAcct" type="button">↩ पिछला फैसला वापस लें</button></p>
+            <ul id="corrLog"><li>अभी कोई सुधार दर्ज नहीं।</li></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ HOW IT FAILS ============ -->
+      <section class="card fails" aria-labelledby="h-fail">
+        <h2 id="h-fail">4. यह कैसे असफल होता है <span class="en">(How it fails)</span></h2>
+        <p class="lead">हर औज़ार की सीमा होती है। इस एजेंट की सीमाएँ छिपाई नहीं गई हैं — असफल होने पर यह गलत सलाह देने के बजाय रुकता या KVK भेजता है।</p>
+        <ul>
+          <li><b>फसल सूची से बाहर हो</b> (मक्का, गन्ना, कपास…) — सिर्फ 5 फसलें आती हैं। पहचान नहीं पाएगा और मामला KVK को जाएगा।</li>
+          <li><b>हिंदी के अलग शब्द इस्तेमाल हों</b> — कीवर्ड मिलान है, इसलिए पर्यायवाची या स्थानीय बोली का शब्द न मिले तो भरोसा घटेगा; तब यह सलाह की जगह सवाल पूछेगा या KVK भेजेगा। यही इसकी सबसे बड़ी कमज़ोरी है।</li>
+          <li><b>बात बेमतलब या बहुत छोटी हो</b> — मिलान 35% से नीचे रहेगा तो यह अनुमान <b>नहीं</b> लगाएगा।</li>
+          <li><b>दो रोगों के लक्षण मिलते-जुलते हों</b> — यह खुद एक चुनकर जोखिम नहीं लेगा; अलग पहचानने को कहेगा।</li>
+          <li><b>फोटो से पहचान नहीं होती</b> — सिर्फ लिखा हुआ विवरण चलता है; फोटो-आधारित पहचान इसमें है ही नहीं।</li>
+          <li><b>आवाज़ सिर्फ Chrome/Edge में चलती है</b> — दूसरे ब्राउज़र में माइक बटन काम नहीं करेगा; तब लिखना ही रास्ता है। माइक की इजाज़त न मिले तो भी आवाज़ नहीं चलेगी। जवाब बोलकर देना भी उसी ब्राउज़र की हिंदी आवाज़ पर निर्भर है — हिंदी आवाज़ न हो तो सिर्फ लिखित जवाब मिलेगा।</li>
+          <li><b>कोई LLM नहीं है</b> — भाषा की गहरी समझ, संदर्भ या नई बीमारी की जानकारी इसमें नहीं है। नियम-कोश के बाहर का रोग यह नहीं पकड़ेगा। LLM जोड़ना भविष्य का कदम है, अभी का दावा नहीं।</li>
+          <li><b>मंडी भाव डेमो हैं</b> — बिक्री का फैसला इन पर न लें; असली भाव मंडी या आधिकारिक स्रोत से जाँचें।</li>
+          <li><b>सलाह नियम-आधारित सामान्य जानकारी है</b>, खेत की असली जाँच नहीं। ज़मीन पर हालत अलग हो तो KVK अधिकारी की बात ही अंतिम मानें।</li>
+        </ul>
+      </section>
+
+      <footer>
+        <div class="card">
+          <p><b>यह कैसे बना है:</b> एक ही HTML फ़ाइल — HTML/CSS और JavaScript (इनलाइन)। भाषा-समझ = हिंदी कीवर्ड मिलान + स्कोरिंग; निर्णय-नियम (D1–D4) और भरोसा-नीति ऊपर खुले में लिखे हैं। सर्वर नहीं, डेटाबेस नहीं, API कुंजी नहीं — मॉडल कॉल = 0।</p>
+          <p><b>बनाने वाला:</b> अभि यादव — BTech CSE छात्र, GOEL Institute of Technology &amp; Management, Lucknow (AKTU), 2025–2029। कौशल: Python, C++, HTML/CSS, Git &amp; GitHub। यह एक छात्र-प्रोटोटाइप है — किसानसाथी का एजेंटिक विस्तार।</p>
+          <p>यह पेज कोई उपयोगकर्ता-आँकड़ा, आय या सफलता का दावा नहीं करता। किसानों की बातचीत (28–29 नवं. 2026) असली है; मंडी भाव डेमो हैं।</p>
+        </div>
+      </footer>
+
+    </div>
+
+<script>
+"use strict";
+/* =====================================================================
+   किसानसाथी एजेंट — नियम-आधारित (rule-based) निर्णय इंजन
+   कोई LLM / API कॉल नहीं है। भाषा-समझ = हिंदी कीवर्ड मिलान + स्कोरिंग।
+   ===================================================================== */
+
+var SEV_HI = { high:"गंभीर (High)", medium:"मध्यम (Medium)", low:"कम (Low)" };
+
+var KB = {
+  wheat: { name:"गेहूं", en:"Wheat", mandi:[["लखनऊ (Lucknow)",2385],["कानपुर (Kanpur)",2360]], issues:[
+    { id:"w_rust", symptom:"पत्तों पर नारंगी-पीले धब्बे / फफोले", name:"गेरुआ रोग", en:"Rust", sev:"medium",
+      keywords:["नारंगी","फफोले","धब्बे","पाउडर"],
+      clarify:"क्या पत्तों के नीचे नारंगी रंग के फफोले बने हैं और छूने पर नारंगी पाउडर हाथ पर लगता है?",
+      yesPhrase:"पत्तों के नीचे नारंगी फफोले हैं और छूने पर नारंगी पाउडर लगता है",
+      advice:"प्रभावित पत्तों को हटाकर खेत से दूर नष्ट करें और खेत में पानी खड़ा न होने दें। रोग फैल रहा हो तो फफूंदनाशक का छिड़काव KVK या अधिकृत दवा-विक्रेता से नाम व मात्रा की पुष्टि करके ही करें — बिना पुष्टि के दवा न डालें (गलत दवा से पिछली बार 20% नुकसान हुआ था)।" },
+    { id:"w_mildew", symptom:"पत्तों पर सफेद पाउडर जैसी परत", name:"चूर्णिल आसिता", en:"Powdery Mildew", sev:"medium",
+      keywords:["सफेद पाउडर","पाउडर जैसी","सफेद परत","चूर्ण"],
+      clarify:"क्या पत्तों पर सफेद पाउडर जैसी परत है, जो उंगली से रगड़ने पर हट जाती है?",
+      yesPhrase:"पत्तों पर सफेद पाउडर जैसी परत है जो रगड़ने से हटती है",
+      advice:"हवा का प्रवाह बने रहे, इसके लिए घनी बुवाई से बचें और प्रभावित पत्ते हटाएँ। रोग ज़्यादा हो तो सल्फर-आधारित या फफूंदनाशक उपाय की पुष्टि KVK से करके ही अपनाएँ।" },
+    { id:"w_nutrient", symptom:"पूरा पौधा पीला, बढ़वार कम", name:"पोषक तत्व की कमी", en:"Nutrient Deficiency", sev:"low",
+      keywords:["पीला पड़ रहा","पीले पड़","बढ़वार कम","पौधा कमजोर","वृद्धि नहीं"],
+      clarify:"क्या पूरा खेत एक समान पीला पड़ रहा है और पौधों की बढ़वार भी रुकी हुई है?",
+      yesPhrase:"पूरा खेत पीला पड़ रहा है और बढ़वार कम है, पौधा कमजोर है",
+      advice:"यह रोग से ज़्यादा पोषण की कमी लगती है। मिट्टी परीक्षण करवाकर उसी हिसाब से खाद दें; बिना परीक्षण के अतिरिक्त यूरिया न डालें। नमी बनी रहे, इसका ध्यान रखें।" },
+    { id:"w_smut", symptom:"बालियों में काले, बदबूदार दाने", name:"कंडुआ / स्मट रोग", en:"Smut", sev:"high",
+      keywords:["काले दाने","बदबूदार","बालियों में काले","काला पाउडर"],
+      clarify:"क्या बालियों के दाने काले पड़ गए हैं और उनमें से बदबू आती है?",
+      yesPhrase:"बालियों में काले दाने हैं और बदबूदार हैं",
+      advice:"रोगग्रस्त बालियों को थैली में बंद करके खेत से बाहर नष्ट करें — उन्हें खेत में न झाड़ें, वरना बीजाणु फैलेंगे। उस खेत का अनाज बीज के रूप में बिल्कुल न रखें। अगले सीज़न में उपचारित बीज ही बोएँ।" },
+    { id:"w_termite", symptom:"पौधे सूखकर गिर रहे हैं, जड़ें कटी हुई लगती हैं", name:"दीमक या जड़-कीट", en:"Termite / Root Pest", sev:"medium",
+      keywords:["दीमक","जड़ कटी","जड़ें कटी","सूखकर गिर"],
+      clarify:"क्या उखाड़कर देखने पर जड़ें कटी हुई लगती हैं या मिट्टी में दीमक दिखती है?",
+      yesPhrase:"जड़ें कटी हुई लगती हैं और दीमक दिख रही है",
+      advice:"खेत में हल्की सिंचाई करें — दीमक नमी से दूर भागती है। कच्ची गोबर-खाद का प्रयोग रोकें। कीटनाशक का उपयोग KVK की सलाह से ही करें, अंदाज़ से नहीं।" }
+  ]},
+  rice: { name:"धान", en:"Rice", mandi:[["लखनऊ (Lucknow)",2180],["बाराबंकी (Barabanki)",2150]], issues:[
+    { id:"r_blast", symptom:"पत्तों पर आँख के आकार के भूरे धब्बे", name:"झुलसा रोग", en:"Blast", sev:"high",
+      keywords:["आँख जैसे","आंख जैसे","भूरे धब्बे","नुकीले धब्बे"],
+      clarify:"क्या धब्बे आँख के आकार के हैं — बीच में राख-रंग और किनारे भूरे?",
+      yesPhrase:"धब्बे आँख जैसे आकार के भूरे धब्बे हैं",
+      advice:"खेत में पानी का स्तर बनाए रखें, यूरिया की अतिरिक्त खुराक रोकें। यह तेज़ी से फैलने वाला रोग है — फफूंदनाशक की पुष्टि KVK से तुरंत करें।" },
+    { id:"r_bacterial", symptom:"पत्ते किनारों से पीले पड़कर सूख रहे हैं", name:"जीवाणु झुलसा", en:"Bacterial Leaf Blight", sev:"medium",
+      keywords:["किनारों से पीले","किनारों से सूख","किनारे सूख","किनारों से"],
+      clarify:"क्या पत्ते किनारों से पीले पड़कर अंदर की ओर सूख रहे हैं?",
+      yesPhrase:"पत्ते किनारों से पीले पड़कर सूख रहे हैं",
+      advice:"खेत का पानी दूसरे खेत में न जाने दें और नाइट्रोजन खाद संतुलित मात्रा में दें। प्रभावित हिस्से पर छिड़काव का निर्णय KVK से पूछकर लें।" },
+    { id:"r_hopper", symptom:"पौधों के नीचे छोटे भूरे कीड़े, पौधे झुलसे जैसे", name:"भूरा फुदका", en:"Brown Planthopper", sev:"high",
+      keywords:["भूरे कीड़े","फुदका","पौधों के नीचे कीड़े","झुलसे जैसे"],
+      clarify:"क्या पौधों के निचले हिस्से में छोटे भूरे कीड़े (फुदका) झुंड में दिख रहे हैं?",
+      yesPhrase:"पौधों के नीचे भूरे कीड़े यानी फुदका दिख रहे हैं",
+      advice:"फुदका बहुत तेज़ी से बढ़ता है — खेत के झुलसे हुए घेरे (hopper burn) को नोट करें। कीटनाशक का चुनाव KVK से पूछकर ही करें; गलत या बार-बार एक ही दवा से यह कीट और मज़बूत होता है।" },
+    { id:"r_stemrot", symptom:"तना सड़ रहा है, पौधा आसानी से उखड़ जाता है", name:"तना सड़न", en:"Stem Rot", sev:"medium",
+      keywords:["तना सड़","आसानी से उखड़","उखड़ जाता","जड़ सड़"],
+      clarify:"क्या तना नीचे से सड़ रहा है और पौधा हल्का खींचने पर आसानी से उखड़ जाता है?",
+      yesPhrase:"तना सड़ रहा है और पौधा आसानी से उखड़ जाता है",
+      advice:"खेत से कुछ दिन पानी निकालकर मिट्टी सुखाएँ और सड़े पौधे हटाएँ। संतुलित खाद दें; अगले सीज़न में खेत की सफ़ाई पर विशेष ध्यान दें।" },
+    { id:"r_zinc", symptom:"पत्ते पीले, पौधे छोटे/बौने रह गए", name:"ज़िंक की कमी", en:"Zinc Deficiency", sev:"low",
+      keywords:["जिंक","ज़िंक","बौने पौधे","पौधे छोटे रह"],
+      clarify:"क्या पत्ते पीले हैं और पौधे बौने/छोटे रह गए हैं, जबकि कोई धब्बा या कीड़ा नहीं दिखता?",
+      yesPhrase:"पौधे बौने रह गए हैं, जिंक की कमी लगती है",
+      advice:"मिट्टी परीक्षण के आधार पर ज़िंक सल्फेट का प्रयोग करें। यह कमी है, रोग नहीं — इस पर रोग की दवा डालना पैसा बर्बाद करेगा।" }
+  ]},
+  mustard: { name:"सरसों", en:"Mustard", mandi:[["आगरा (Agra)",5620],["कानपुर (Kanpur)",5580]], issues:[
+    { id:"m_aphid", symptom:"पत्तों, तनों व फलियों पर छोटे हरे-काले कीड़े चिपके हैं", name:"माहू", en:"Aphid", sev:"medium",
+      keywords:["माहू","हरे-काले कीड़े","कीड़े चिपके","छोटे कीड़े चिपके"],
+      clarify:"क्या पत्तों, तनों और फलियों पर छोटे हरे-काले कीड़े (माहू) चिपके हुए हैं?",
+      yesPhrase:"पत्तों और फलियों पर माहू कीड़े चिपके हैं",
+      advice:"शुरुआत में नीम-आधारित छिड़काव या तेज़ पानी की बौछार से कीड़े गिराएँ। संख्या बहुत बढ़ गई हो तो कीटनाशक की पुष्टि KVK से करें — फूल आने पर छिड़काव सोचकर करें, मधुमक्खियों का ध्यान रखें।" },
+    { id:"m_whiterust", symptom:"पत्तों के नीचे सफेद फफोले, ऊपर पीले धब्बे", name:"सफेद गेरुआ", en:"White Rust", sev:"medium",
+      keywords:["नीचे सफेद फफोले","सफेद फफोले","ऊपर पीले धब्बे"],
+      clarify:"क्या पत्तों के नीचे सफेद फफोले हैं और उन्हीं के ऊपर पीले धब्बे दिखते हैं?",
+      yesPhrase:"पत्तों के नीचे सफेद फफोले हैं और ऊपर पीले धब्बे हैं",
+      advice:"प्रभावित पत्ते हटाएँ और खेत में नमी ज़्यादा देर न रहने दें। रोग बढ़े तो फफूंदनाशक की सलाह KVK से लें।" },
+    { id:"m_stemrot", symptom:"तने पर सफेद रूई जैसी फफूंद, तना सड़ रहा है", name:"तना सड़न", en:"Stem Rot (Sclerotinia)", sev:"high",
+      keywords:["सफेद रूई","रूई जैसी फफूंद","तना सड़"],
+      clarify:"क्या तने पर सफेद रूई जैसी फफूंद है और तना अंदर से सड़ रहा है?",
+      yesPhrase:"तने पर सफेद रूई जैसी फफूंद है और तना सड़ रहा है",
+      advice:"सड़े पौधों को जड़ समेत निकालकर नष्ट करें — खेत में न छोड़ें। यह गंभीर रोग है; इस बार की फसल बचाने और अगली बुवाई की योजना दोनों के लिए KVK से तुरंत संपर्क करें।" },
+    { id:"m_sulphur", symptom:"पत्ते पीले, फलियाँ बहुत कम", name:"सल्फर की कमी", en:"Sulphur Deficiency", sev:"low",
+      keywords:["सल्फर","फलियाँ कम","फलियाँ बहुत कम"],
+      clarify:"क्या पत्ते पीले पड़ रहे हैं और फलियाँ बहुत कम बनी हैं, बिना किसी कीड़े या फफूंद के?",
+      yesPhrase:"पत्ते पीले हैं और फलियाँ बहुत कम हैं, सल्फर की कमी लगती है",
+      advice:"मिट्टी परीक्षण के आधार पर सल्फर युक्त खाद दें। यह कमी है — इस पर कीट या रोग की दवा डालने से कोई फ़ायदा नहीं होगा।" }
+  ]},
+  potato: { name:"आलू", en:"Potato", mandi:[["आगरा (Agra)",1240],["लखनऊ (Lucknow)",1310]], issues:[
+    { id:"p_late", symptom:"पत्तों पर काले-भूरे धब्बे, पत्ते के नीचे सफेद फफूंद", name:"पिछेती झुलसा", en:"Late Blight", sev:"high",
+      keywords:["काले-भूरे धब्बे","पत्ते के नीचे सफेद","सफेद फफूंद","नीचे सफेद फफूंद"],
+      clarify:"क्या पत्तों पर काले-भूरे धब्बे हैं और पत्ते के नीचे सफेद फफूंद दिखती है?",
+      yesPhrase:"पत्तों पर काले-भूरे धब्बे हैं और पत्ते के नीचे सफेद फफूंद है",
+      advice:"यह सबसे ख़तरनाक आलू-रोग है और दिनों में पूरी फसल ले सकता है। प्रभावित पौधे तुरंत हटाएँ, ऊपर से सिंचाई बंद करें। फफूंदनाशक का छिड़काव KVK से नाम-मात्रा की पुष्टि करके आज ही करें — देर न करें।" },
+    { id:"p_early", symptom:"पत्तों पर गोल, छल्लेदार भूरे धब्बे", name:"अगेती झुलसा", en:"Early Blight", sev:"medium",
+      keywords:["छल्लेदार","गोल धब्बे","छल्ले वाले"],
+      clarify:"क्या धब्बे गोल हैं और उनमें छल्ले (गोल घेरे) बने दिखते हैं?",
+      yesPhrase:"पत्तों पर गोल छल्लेदार धब्बे हैं",
+      advice:"नीचे के प्रभावित पत्ते हटाएँ और पौधों को संतुलित पोषण दें। रोग बढ़े तो फफूंदनाशक की सलाह KVK से लें।" },
+    { id:"p_virus", symptom:"पत्ते मुड़े हुए, पौधा बौना", name:"विषाणु रोग", en:"Virus Disease", sev:"medium",
+      keywords:["पत्ते मुड़े","मुड़े पत्ते","पौधा बौना"],
+      clarify:"क्या पत्ते मुड़े हुए हैं और पौधा बौना रह गया है, बिना किसी धब्बे के?",
+      yesPhrase:"पत्ते मुड़े हुए हैं और पौधा बौना है",
+      advice:"विषाणु रोग की कोई दवा नहीं होती — रोगी पौधे उखाड़कर नष्ट करें ताकि फैलाव रुके। यह कीड़ों से फैलता है, इसलिए कीट-नियंत्रण और अगले सीज़न में स्वस्थ बीज-कंद ही असली इलाज है।" },
+    { id:"p_tuber", symptom:"भंडार में आलू सड़ रहे हैं, बदबू आ रही है", name:"कंद सड़न", en:"Tuber Rot", sev:"medium",
+      keywords:["आलू सड़","भंडार में सड़","कंद सड़","सड़ने की बदबू"],
+      clarify:"क्या भंडार में रखे आलू सड़ रहे हैं और बदबू आ रही है?",
+      yesPhrase:"भंडार में आलू सड़ रहे हैं और बदबू आ रही है",
+      advice:"सड़े कंद तुरंत अलग करें — एक सड़ा कंद आसपास के स्वस्थ कंद भी सड़ा देता है। भंडार हवादार व सूखा रखें और कंदों को दोबारा छाँटें।" }
+  ]},
+  tomato: { name:"टमाटर", en:"Tomato", mandi:[["लखनऊ (Lucknow)",1850],["मेरठ (Meerut)",1720]], issues:[
+    { id:"t_blight", symptom:"पत्तों पर धब्बे और फलों पर सड़न", name:"झुलसा रोग", en:"Blight", sev:"high",
+      keywords:["फलों पर सड़न","फल सड़","पत्तों पर धब्बे और फल"],
+      clarify:"क्या पत्तों पर धब्बे के साथ फलों पर भी सड़न दिख रही है?",
+      yesPhrase:"पत्तों पर धब्बे हैं और फलों पर सड़न है",
+      advice:"सड़े फल व प्रभावित पत्ते तुरंत हटाकर नष्ट करें; पौधों पर ऊपर से पानी न डालें। यह तेज़ फैलने वाला रोग है — फफूंदनाशक की पुष्टि KVK से तुरंत करें।" },
+    { id:"t_curl", symptom:"पत्ते मुड़े हुए, पौधा रुका हुआ, फल बहुत कम", name:"पत्ती-मुड़न विषाणु", en:"Leaf Curl Virus", sev:"high",
+      keywords:["पत्ते मुड़","पत्ती-मुड़न","फल बहुत कम","पौधा रुका"],
+      clarify:"क्या पत्ते ऊपर की ओर मुड़े हैं, पौधा रुका हुआ है और फल बहुत कम आ रहे हैं?",
+      yesPhrase:"पत्ते मुड़े हैं, पौधा रुका हुआ है और फल बहुत कम हैं",
+      advice:"इस विषाणु की दवा नहीं है — रोगी पौधे उखाड़कर नष्ट करें। यह सफेद मक्खी से फैलता है, इसलिए उसका नियंत्रण ज़रूरी है; कीटनाशक का चुनाव KVK से पूछकर करें।" },
+    { id:"t_borer", symptom:"फलों में छेद, अंदर कीड़ा", name:"फल छेदक कीट", en:"Fruit Borer", sev:"medium",
+      keywords:["फलों में छेद","फल में छेद","अंदर कीड़ा","छेद"],
+      clarify:"क्या फलों में छेद हैं और काटने पर अंदर कीड़ा मिलता है?",
+      yesPhrase:"फलों में छेद हैं और अंदर कीड़ा है",
+      advice:"छेद वाले फल तोड़कर दूर नष्ट करें (खेत में न फेंकें)। नीम-आधारित छिड़काव शुरुआती अवस्था में मदद करता है। कीटनाशक ज़रूरी लगे तो KVK से पुष्टि करें — फल तुड़ाई के समय का ध्यान रखकर ही छिड़काव करें।" },
+    { id:"t_wilt", symptom:"स्वस्थ दिखता पौधा अचानक मुरझा गया", name:"उकठा / मुरझान", en:"Wilt", sev:"high",
+      keywords:["अचानक मुरझा","मुरझा गया","स्वस्थ पौधा मुरझा"],
+      clarify:"क्या पौधा दिखने में स्वस्थ था और अचानक मुरझा गया, पत्ते पीले पड़े बिना?",
+      yesPhrase:"स्वस्थ पौधा अचानक मुरझा गया है",
+      advice:"मुरझाए पौधे को उखाड़कर तने का निचला हिस्सा काटकर देखें और पौधा खेत से बाहर करें। उसी जगह दोबारा टमाटर न लगाएँ। कारण (फफूंद/जीवाणु) की पक्की पहचान के लिए KVK में नमूना ले जाएँ — अंदाज़ से दवा न डालें।" }
+  ]}
+};
+
+var SUPPORTED_NAMES = { "गेहूं":"wheat","गेहूँ":"wheat","धान":"rice","सरसों":"mustard","आलू":"potato","टमाटर":"tomato" };
+var UNSUPPORTED_NAMES = ["मक्का","गन्ना","कपास","चना","सोयाबीन","बाजरा","ज्वार","प्याज","मिर्च","अरहर","मूंगफली","सूरजमुखी"];
+
+/* ---------------- state ---------------- */
+var selectedCrop = "";
+var excluded = {};        // किसान ने 'नहीं' कहकर हटाए गए रोग
+var lastRun = null;       // आखिरी फैसले का सार (undo के लिए)
+var corrLog = [];
+var running = false;
+
+var $ = function(id){ return document.getElementById(id); };
+var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------------- UI: crop chips ---------------- */
+function renderChips(){
+  var box = $("cropChips"); box.innerHTML = "";
+  Object.keys(KB).forEach(function(key){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = KB[key].name + " (" + KB[key].en + ")";
+    b.setAttribute("aria-pressed", selectedCrop === key ? "true" : "false");
+    b.addEventListener("click", function(){ selectCrop(key); });
+    box.appendChild(b);
+  });
+}
+function selectCrop(key){
+  selectedCrop = (selectedCrop === key) ? "" : key;
+  renderChips(); renderChecks();
+}
+function renderChecks(){
+  var box = $("checks");
+  if(!selectedCrop){ box.innerHTML = '<div class="checks-empty">पहले ऊपर से फसल चुनिए, फिर उस फसल के लक्षण यहाँ दिखेंगे।</div>'; return; }
+  box.innerHTML = "";
+  KB[selectedCrop].issues.forEach(function(iss){
+    var lab = document.createElement("label"); lab.className = "check";
+    var cb = document.createElement("input"); cb.type = "checkbox"; cb.value = iss.id; cb.className = "symcheck";
+    var span = document.createElement("span"); span.textContent = iss.symptom;
+    lab.appendChild(cb); lab.appendChild(span); box.appendChild(lab);
+  });
+}
+function tickedIds(){
+  var out = [];
+  var nodes = document.querySelectorAll(".symcheck");
+  for(var i=0;i<nodes.length;i++){ if(nodes[i].checked) out.push(nodes[i].value); }
+  return out;
+}
+function setState(pill, note){
+  $("statePill").textContent = pill; $("stateNote").textContent = note;
+}
+function logCorrection(msg){
+  var now = new Date();
+  var t = now.toLocaleTimeString("hi-IN",{hour:"2-digit",minute:"2-digit"});
+  corrLog.push(msg + " — " + t);
+  var ul = $("corrLog"); ul.innerHTML = "";
+  corrLog.forEach(function(m){ var li = document.createElement("li"); li.textContent = m; ul.appendChild(li); });
+}
+
+/* ---------------- matching engine ---------------- */
+function detectCropInText(text){
+  for(var name in SUPPORTED_NAMES){ if(text.indexOf(name) !== -1) return { key:SUPPORTED_NAMES[name], via:"text" }; }
+  for(var i=0;i<UNSUPPORTED_NAMES.length;i++){ if(text.indexOf(UNSUPPORTED_NAMES[i]) !== -1) return { key:null, unsupported:UNSUPPORTED_NAMES[i] }; }
+  return null;
+}
+function scoreIssues(cropKey, text, ticks){
+  var results = [];
+  KB[cropKey].issues.forEach(function(iss){
+    if(excluded[iss.id]) return;
+    var matched = [], missed = [];
+    iss.keywords.forEach(function(kw){ (text.indexOf(kw) !== -1 ? matched : missed).push(kw); });
+    var score = Math.round(matched.length / iss.keywords.length * 100);
+    var viaTick = ticks.indexOf(iss.id) !== -1;
+    if(viaTick && score < 88){ score = 88; }
+    results.push({ issue:iss, score:score, matched:matched, missed:missed, viaTick:viaTick });
+  });
+  results.sort(function(a,b){ return b.score - a.score; });
+  return results;
+}
+
+/* ---------------- decision run ---------------- */
+function runAgent(opts){
+  opts = opts || {};
+  if(running) return;
+  stopSpeaking();
+  var text = $("symText").value.trim();
+  var ticks = tickedIds();
+  var trail = $("trail"); var resultSlot = $("resultSlot");
+  trail.innerHTML = ""; resultSlot.innerHTML = "";
+  setState("चल रहा है…", "एजेंट D1 से D4 तक एक-एक फैसला ले रहा है।");
+
+  var steps = [];      // {html}
+  var outcome = null;  // final result descriptor
+
+  var hasInput = text.length > 0 || ticks.length > 0 || selectedCrop !== "";
+
+  /* ---- D1: intent / crop classification ---- */
+  var cropKey = selectedCrop || null, d1conf = null, d1title = "", d1reason = "", d1type = "वर्गीकरण (Classification)";
+  var unsupportedName = null;
+  if(!hasInput){
+    d1title = "कोई इनपुट नहीं मिला"; d1conf = 0;
+    d1reason = "न फसल चुनी गई, न लक्षण लिखा गया, न कोई लक्षण टिक हुआ। एजेंट के पास फैसला लेने के लिए कुछ है ही नहीं — इसलिए वह आगे नहीं बढ़ेगा।";
+  } else if(cropKey){
+    d1conf = 100; d1title = "फसल: " + KB[cropKey].name + " (" + KB[cropKey].en + ")";
+    d1reason = "किसान ने फसल खुद चुनी है, इसलिए फसल पर भरोसा पूरा है। इरादा (intent): लक्षण देखकर रोग की पहचान और अगला कदम तय करना।";
+    var det = detectCropInText(text);
+    if(det && det.unsupported){ d1reason += " नोट: लिखे हुए में “" + det.unsupported + "” का भी ज़िक्र है, जो समर्थित सूची में नहीं है — आधार चुनी हुई फसल ही रहेगी।"; }
+  } else {
+    var d = detectCropInText(text);
+    if(d && d.key){ cropKey = d.key; d1conf = 80; d1title = "फसल: " + KB[cropKey].name + " (" + KB[cropKey].en + ") — लिखे हुए से पहचानी";
+      d1reason = "फसल चुनी नहीं गई थी, पर लिखे हुए में “" + KB[cropKey].name + "” शब्द मिला, इसलिए उसी फसल का ज्ञानकोश लगाया गया।"; }
+    else if(d && d.unsupported){ unsupportedName = d.unsupported; d1conf = 0; d1title = "फसल समर्थित नहीं: " + unsupportedName;
+      d1reason = "लिखे हुए में “" + unsupportedName + "” मिला, पर एजेंट सिर्फ 5 फसलों का ज्ञानकोश रखता है — गेहूं, धान, सरसों, आलू, टमाटर। सूची से बाहर की फसल पर यह अनुमान नहीं लगाएगा।"; }
+    else { d1conf = 0; d1title = "फसल तय नहीं हो पाई";
+      d1reason = "न फसल चुनी गई और न लिखे हुए में किसी समर्थित फसल का नाम मिला। बिना फसल के लक्षण-मिलान अर्थहीन है।"; }
+  }
+  steps.push(stepHTML("D1", d1type, d1title, d1conf, d1reason));
+
+  /* ---- branches that stop early ---- */
+  if(!hasInput){
+    outcome = { kind:"noinput", title:"पहले समस्या तो बताइए",
+      body:"ऊपर फसल चुनिए और लक्षण लिखिए या टिक कीजिए — फिर एजेंट चलेगा। खाली जानकारी पर फैसला देना ही वह गलती है जिससे बचना है।",
+      state:["इनपुट अधूरा","किसान से जानकारी माँगी गई है; कोई फैसला नहीं लिया गया।"] };
+    steps.push(stepHTML("D2","मिलान (Matching)","छोड़ा गया — इनपुट ही नहीं",null,"लक्षण ही नहीं है तो मिलान किससे होगा? यह कदम जानबूझकर रोका गया।"));
+    steps.push(stepHTML("D3","कार्रवाई चयन (Action Selection)","कार्रवाई: जानकारी माँगना",null,"नीति: अधूरी जानकारी पर न सलाह, न अनुमान — पहले इनपुट।"));
+    steps.push(stepHTML("D4","मंडी भाव जाँच (Demo)","छोड़ा गया",null,"फसल ही तय नहीं, तो किस फसल का भाव दिखाया जाए?"));
+    finishRun(steps, outcome, opts); return;
+  }
+  if(unsupportedName || !cropKey){
+    var what = unsupportedName ? ("“" + unsupportedName + "” इस एजेंट की 5 फसलों की सूची में नहीं है।") : "फसल तय नहीं हो पाई।";
+    outcome = { kind:"escalate", title:"मामला KVK को — फसल सूची से बाहर / तय नहीं",
+      body:what + " एजेंट सिर्फ गेहूं, धान, सरसों, आलू, टमाटर जानता है। सूची से बाहर की फसल पर गलत सलाह देने के बजाय यह मामला कृषि विज्ञान केंद्र (KVK) के कृषि अधिकारी के पास जाना चाहिए। अधिकारी को बताएँ: फसल, लक्षण और कब से दिख रहे हैं।",
+      state:["KVK को भेजा गया","कारण: फसल समर्थित सूची में नहीं / तय नहीं। एजेंट ने अनुमान नहीं लगाया।"] };
+    steps.push(stepHTML("D2","मिलान (Matching)","छोड़ा गया — ज्ञानकोश ही नहीं",null,"इस फसल के लक्षण-नियम ज्ञानकोश में हैं ही नहीं, इसलिए मिलान संभव नहीं।"));
+    steps.push(stepHTML("D3","कार्रवाई चयन (Action Selection)","कार्रवाई: KVK को भेजना (Escalate)",0,"नीति: ज्ञानकोश से बाहर = अनुमान नहीं। मानव विशेषज्ञ ही सही रास्ता है।"));
+    steps.push(stepHTML("D4","मंडी भाव जाँच (Demo)","छोड़ा गया",null,"इस फसल के डेमो भाव भी सूची में नहीं हैं।"));
+    finishRun(steps, outcome, opts); return;
+  }
+
+  /* ---- D2: symptom matching ---- */
+  var scored = scoreIssues(cropKey, text, ticks);
+  var top = scored[0], second = scored[1];
+  var d2extra = "";
+  if(ticks.length){ d2extra = " टिक किए गए लक्षण सीधे अपने रोग से जोड़े गए (टिक = मज़बूत संकेत, स्कोर 88)।"; }
+  var candHTML = '<ul class="cand">' + scored.slice(0,3).map(function(s){
+    return "<li><span>" + s.issue.name + " <span class='en'>(" + s.issue.en + ")</span> <span class='sev sev-" + s.issue.sev + "'>" + SEV_HI[s.issue.sev] + "</span></span><b>" + s.score + "%</b></li>";
+  }).join("") + "</ul>";
+  var kwHTML = "";
+  if(top && (top.matched.length || top.viaTick)){
+    kwHTML = '<div class="kwrow">' +
+      top.matched.map(function(k){ return '<span class="kw">✓ मिला: ' + k + "</span>"; }).join("") +
+      (top.viaTick ? '<span class="kw">✓ लक्षण टिक किया गया</span>' : "") +
+      top.missed.slice(0,3).map(function(k){ return '<span class="kw miss">नहीं मिला: ' + k + "</span>"; }).join("") + "</div>";
+  }
+  steps.push(stepHTML("D2","मिलान (Matching)",
+    top && top.score > 0 ? ("सबसे पास: " + top.issue.name + " (" + top.issue.en + ")") : "कोई रोग साफ़ नहीं मिला",
+    top ? top.score : 0,
+    "लिखे हुए लक्षण और टिक किए गए लक्षणों को " + KB[cropKey].name + " के " + KB[cropKey].issues.length + " नियमों से मिलाया गया — हर नियम के कीवर्ड गिने गए, स्कोर = मिले कीवर्ड ÷ कुल कीवर्ड।" + d2extra + candHTML + kwHTML));
+
+  /* ---- D3: action selection (confidence policy) ---- */
+  var d3title = "", d3reason = "", d3conf = top ? top.score : 0;
+  if(opts.forcedIssueId){
+    var f = null; scored.forEach(function(s){ if(s.issue.id === opts.forcedIssueId) f = s; });
+    if(f){ top = f; }
+    outcome = adviceOutcome(top, cropKey, text, "किसान ने दो संभावनाओं में से यही चुना — एजेंट ने उसी पर सलाह दी।");
+    d3title = "कार्रवाई: सलाह देना (किसान की पसंद पर)"; d3conf = top.score;
+    d3reason = "किसान ने अलग करके बताया कि सही रोग “" + top.issue.name + "” है। चुनाव किसान का, सलाह एजेंट की — यही सुधार का रास्ता है।";
+  }
+  else if(top && top.score >= 60 && second && second.score >= 60 && (top.score - second.score) <= 5){
+    outcome = { kind:"disambiguate", title:"दो रोग पास-पास हैं — एजेंट खुद नहीं चुनेगा",
+      body:"“" + top.issue.name + "” (" + top.score + "%) और “" + second.issue.name + "” (" + second.score + "%) — दोनों 60% से ऊपर हैं और अंतर 5% से कम है। गलत चुनाव का मतलब गलत दवा हो सकता है, इसलिए एजेंट किसान से अलग पहचानने को कह रहा है। नीचे दोनों में से जो लक्षण ज़्यादा साफ़ दिख रहा हो, उसे चुनिए:",
+      state:["अलग पहचान बाकी","दो रोग पास-पास मिले; किसान के चुनाव का इंतज़ार है।"],
+      options:[top, second], cropKey:cropKey };
+    d3title = "कार्रवाई: अलग पहचानने को कहना (Disambiguate)"; d3conf = top.score;
+    d3reason = "नीति: दो रोग 5% के अंदर और दोनों 60%+ हों तो एजेंट खुद नहीं चुनता — किसान से पुष्टि लेता है।";
+  }
+  else if(top && top.score >= 60){
+    outcome = adviceOutcome(top, cropKey, text, null);
+    d3title = "कार्रवाई: सलाह देना (Give Advice)"; d3conf = top.score;
+    d3reason = "नीति: मिलान " + top.score + "% ≥ 60% है और कोई दूसरा रोग पास नहीं है, इसलिए सलाह दी जा सकती है।" + (top.issue.sev === "high" ? " रोग गंभीर है, इसलिए सलाह के साथ तुरंत KVK नोट भी जुड़ेगा।" : "");
+  }
+  else if(top && top.score >= 35){
+    outcome = { kind:"clarify", title:"एक सवाल पहले — फिर फैसला",
+      body:"मिलान " + top.score + "% है (35–60% की पट्टी) — सलाह के लिए कम, KVK भेजने के लिए ज़्यादा। नीति कहती है: एक सवाल पूछो।",
+      question: top.issue.clarify, issue: top.issue, score: top.score,
+      state:["सवाल पूछा गया","मिलान 35–60% — किसान के जवाब का इंतज़ार है।"] };
+    d3title = "कार्रवाई: एक सवाल पूछना (Ask)"; d3conf = top.score;
+    d3reason = "नीति: 35–60% मिलान पर सलाह नहीं दी जाती; एक लक्षित सवाल से भरोसा या तो 60% के पार जाएगा या मामला साफ़ होगा।";
+  }
+  else {
+    outcome = { kind:"escalate", title:"मामला KVK को — एजेंट अनुमान नहीं लगाएगा",
+      body:"सबसे अच्छा मिलान सिर्फ " + (top ? top.score : 0) + "% है, जो 35% की सीमा से नीचे है। इतने कम भरोसे पर सलाह देना वही गलती होती जिससे प्रह्लाद की 20% फसल गई थी। मामला कृषि विज्ञान केंद्र (KVK) के कृषि अधिकारी के पास जाए: अधिकारी को बताएँ — फसल: " + KB[cropKey].name + "; लक्षण (आपके शब्दों में): “" + (text || "टिक किए गए लक्षण") + "”। हो सके तो रोगी पौधे का नमूना साथ ले जाएँ।",
+      state:["KVK को भेजा गया","कारण: मिलान 35% से नीचे। एजेंट ने अनुमान नहीं लगाया।"] };
+    d3title = "कार्रवाई: KVK को भेजना (Escalate)"; d3conf = top ? top.score : 0;
+    d3reason = "नीति: 35% से नीचे मिलान = सलाह नहीं। कमज़ोर जानकारी पर चुप रहकर विशेषज्ञ के पास भेजना ही सही फैसला है।";
+  }
+  steps.push(stepHTML("D3","कार्रवाई चयन (Action Selection)", d3title, d3conf, d3reason));
+
+  /* ---- D4: mandi demo prices ---- */
+  var rows = KB[cropKey].mandi.map(function(m){ return "<tr><td>" + m[0] + "</td><td><b>₹" + m[1] + "</b> / क्विंटल</td></tr>"; }).join("");
+  steps.push(stepHTML("D4","मंडी भाव जाँच (Demo Price Check)", KB[cropKey].name + " के डेमो भाव", null,
+    "सलाह के साथ भाव की जानकारी इसलिए, ताकि किसान इलाज के साथ-साथ बिक्री/भंडारण का फैसला भी सोच सके। <b>ये भाव डेमो/सैंपल हैं, असली नहीं।</b>" +
+    '<table class="mandi"><tr><th>मंडी</th><th>भाव <span class="demo-tag">DEMO / SAMPLE</span></th></tr>' + rows + "</table>"));
+
+  finishRun(steps, outcome, opts);
+}
+
+function adviceOutcome(s, cropKey, text, note){
+  return { kind:"advice", title:"सलाह: " + s.issue.name + " (" + s.issue.en + ")",
+    body: s.issue.advice, issue: s.issue, score: s.score, note: note,
+    urgent: s.issue.sev === "high",
+    state:["सलाह दी गई","रोग: " + s.issue.name + " · मिलान " + s.score + "% · गंभीरता: " + SEV_HI[s.issue.sev] + "।"] };
+}
+
+function stepHTML(badge, type, title, conf, reason){
+  var confHTML = (conf === null || conf === undefined)
+    ? '<span class="conf none">भरोसा: —</span>'
+    : '<span class="conf">भरोसा ' + conf + "%</span>";
+  var barCls = conf >= 60 ? "" : (conf >= 35 ? " mid" : " low");
+  var bar = (conf === null || conf === undefined) ? "" :
+    '<div class="bar' + barCls + '"><i style="width:' + conf + '%"></i></div>';
+  return '<div class="step"><div class="step-head"><span class="dbadge">' + badge + '</span>' +
+    '<h3>' + title + '</h3>' + confHTML + '</div>' +
+    '<div class="step-type">फैसले का प्रकार: ' + type + '</div>' + bar +
+    '<p class="why"><b>कारण:</b> ' + reason + "</p></div>";
+}
+
+/* reveal steps one-by-one, then the result */
+function finishRun(steps, outcome, opts){
+  running = true; $("runBtn").disabled = true;
+  var trail = $("trail");
+  var delay = reducedMotion ? 0 : 480;
+  var i = 0;
+  var think = document.createElement("div"); think.className = "thinking"; think.textContent = "एजेंट सोच रहा है";
+  function next(){
+    if(i < steps.length){
+      if(think.parentNode) think.parentNode.removeChild(think);
+      var div = document.createElement("div"); div.innerHTML = steps[i]; trail.appendChild(div.firstChild);
+      i++;
+      if(i < steps.length){ trail.appendChild(think); setTimeout(next, delay); }
+      else { setTimeout(next, reducedMotion ? 0 : 250); }
+    } else {
+      if(think.parentNode) think.parentNode.removeChild(think);
+      showResult(outcome);
+      running = false; $("runBtn").disabled = false;
+    }
+  }
+  if(steps.length){ trail.appendChild(think); }
+  setTimeout(next, reducedMotion ? 0 : 200);
+  lastRun = { outcomeKind: outcome.kind, at: new Date() };
+}
+
+function showResult(o){
+  var slot = $("resultSlot");
+  setState(o.state[0], o.state[1]);
+  var html = '<div class="result result-' + o.kind + '"><h3>' + o.title + "</h3>";
+  if(o.note) html += "<p><i>" + o.note + "</i></p>";
+  if(o.kind === "clarify"){
+    html += "<p>" + o.body + "</p>";
+    html += '<p style="font-size:18px"><b>सवाल:</b> ' + o.question + "</p>";
+    html += '<div class="row">' +
+      '<button class="smallbtn" type="button" id="ansYes">हाँ, ऐसा ही है</button>' +
+      '<button class="smallbtn" type="button" id="ansNo">नहीं, ऐसा नहीं है</button></div>';
+    html += '<p class="en" style="color:inherit">“हाँ” से वह जानकारी जुड़कर एजेंट फिर चलेगा; “नहीं” से यह संभावना हटकर बाकी फिर जाँचे जाएँगे।</p>';
+  } else if(o.kind === "disambiguate"){
+    html += "<p>" + o.body + "</p>";
+    html += '<div class="row">' + o.options.map(function(s, idx){
+      return '<button class="smallbtn" type="button" data-dis="' + s.issue.id + '">' + s.issue.name + " — " + s.issue.symptom + "</button>";
+    }).join("") + "</div>";
+  } else {
+    html += "<p>" + o.body + "</p>";
+  }
+  if(o.urgent){
+    html += '<div class="urgent"><b>⚠ तुरंत KVK नोट:</b> यह गंभीर (high) मामला है। सलाह के साथ-साथ <b>आज ही</b> कृषि विज्ञान केंद्र (KVK) के कृषि अधिकारी से संपर्क करें या रोगी पौधे का नमूना दिखाएँ। एजेंट की सलाह अधिकारी की जाँच की जगह नहीं है।</div>';
+  }
+  if(o.kind === "advice" || o.kind === "clarify" || o.kind === "escalate"){
+    html += '<div class="row"><button class="smallbtn" type="button" id="undoBtnResult">↩ यह फैसला गलत लगा — वापस लें / सुधारें</button></div>';
+  }
+  html += "</div>";
+  slot.innerHTML = html;
+
+  var undoR = $("undoBtnResult");
+  if(undoR) undoR.addEventListener("click", undoDecision);
+  var yes = $("ansYes"), no = $("ansNo");
+  if(yes) yes.addEventListener("click", function(){
+    var ta = $("symText");
+    ta.value = (ta.value.trim() ? ta.value.trim() + "। " : "") + o.issue.yesPhrase;
+    logCorrection("किसान ने सवाल का जवाब “हाँ” दिया — जानकारी जोड़कर एजेंट फिर चला");
+    runAgent({});
+  });
+  if(no) no.addEventListener("click", function(){
+    excluded[o.issue.id] = true;
+    logCorrection("किसान ने “" + o.issue.name + "” की संभावना से इनकार किया — उसे हटाकर फिर जाँच हुई");
+    runAgent({});
+  });
+  var disBtns = slot.querySelectorAll("[data-dis]");
+  for(var i=0;i<disBtns.length;i++){
+    disBtns[i].addEventListener("click", function(){
+      var id = this.getAttribute("data-dis");
+      logCorrection("किसान ने दो संभावनाओं में से एक चुनकर फैसला सुधारा");
+      runAgent({ forcedIssueId: id });
+    });
+  }
+  if(slot.scrollIntoView && window.innerWidth < 700){ slot.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block:"nearest" }); }
+  speakResult(o);
+}
+
+/* ---------------- undo ---------------- */
+var lastUndoAt = 0;   // double-click / double-fired undo logs only once
+function undoDecision(){
+  if(running) return;
+  stopSpeaking();
+  var now = Date.now();
+  if(now - lastUndoAt < 2000) return;
+  lastUndoAt = now;
+  $("trail").innerHTML = '<div class="trail-empty">फैसला वापस लिया गया। ऊपर जानकारी सुधारकर “एजेंट चलाइए” फिर दबाइए।</div>';
+  $("resultSlot").innerHTML = "";
+  setState("फैसला वापस लिया गया", "किसान ने एजेंट का फैसला रद्द किया। जानकारी ऊपर वैसी की वैसी है — सुधारकर फिर चलाया जा सकता है।");
+  logCorrection("किसान ने एजेंट का फैसला वापस लिया");
+  lastRun = null;
+}
+function resetAll(){
+  if(running) return;
+  stopSpeaking();
+  // clear the decision WITHOUT logging a second "undo" entry — reset logs once, below
+  $("trail").innerHTML = '<div class="trail-empty">फैसला वापस लिया गया। ऊपर जानकारी सुधारकर “एजेंट चलाइए” फिर दबाइए।</div>';
+  $("resultSlot").innerHTML = "";
+  lastRun = null;
+  $("symText").value = ""; selectedCrop = ""; excluded = {};
+  renderChips(); renderChecks();
+  setState("तैयार है", "सब साफ़ कर दिया गया। कोई फैसला अभी नहीं लिया गया।");
+  logCorrection("सब साफ़ करके फिर से शुरुआत की गई");
+}
+
+/* ---------------- demos ---------------- */
+var DEMOS = {
+  rust:      { label:"गेहूं — गेरुआ रोग", crop:"wheat", text:"गेहूं के पत्तों पर नारंगी-पीले धब्बे हैं, पत्तों के नीचे नारंगी फफोले बने हैं और छूने पर नारंगी पाउडर हाथ पर लगता है", checks:[] },
+  borer:     { label:"टमाटर — फल छेदक", crop:"tomato", text:"टमाटर के फलों में छेद हैं और अंदर कीड़ा दिख रहा है", checks:[] },
+  unknown:   { label:"अज्ञात फसल (मक्का)", crop:"", text:"मक्का के पत्तों पर सफेद धारियाँ पड़ रही हैं और पौधे झुक रहे हैं", checks:[] },
+  gibberish: { label:"बेमतलब टेक्स्ट", crop:"wheat", text:"कखग झटपट ब्ला ब्ला टरपर कुछ भी लिखा है समझ से बाहर", checks:[] },
+  empty:     { label:"खाली (कुछ नहीं)", crop:"", text:"", checks:[] },
+  conflict:  { label:"टकराव — दो लक्षण टिक", crop:"potato", text:"", checks:["p_late","p_early"] },
+  vague:     { label:"अस्पष्ट — सिर्फ पीलापन", crop:"wheat", text:"पत्ते थोड़े पीले लग रहे हैं, पौधे छोटे लग रहे हैं, समझ नहीं आ रहा क्या हुआ है", checks:[] },
+  blight:    { label:"आलू — पिछेती झुलसा (टिक)", crop:"potato", text:"", checks:["p_late"] }
+};
+function applyDemo(name){
+  var d = DEMOS[name]; if(!d || running) return;
+  excluded = {};
+  selectedCrop = d.crop || "";
+  renderChips(); renderChecks();
+  $("symText").value = d.text || "";
+  if(d.checks && d.checks.length){
+    var nodes = document.querySelectorAll(".symcheck");
+    for(var i=0;i<nodes.length;i++){ nodes[i].checked = d.checks.indexOf(nodes[i].value) !== -1; }
+  }
+  logCorrection("डेमो स्थिति खोली गई: " + d.label);
+  runAgent({});
+}
+function renderDemos(){
+  var row = $("demoRow");
+  Object.keys(DEMOS).forEach(function(k){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "demobtn"; b.textContent = DEMOS[k].label;
+    b.addEventListener("click", function(){ applyDemo(k); });
+    row.appendChild(b);
+  });
+}
+
+/* ---------------- voice input ---------------- */
+var micBtn = $("micBtn"), voiceStatus = $("voiceStatus");
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+var rec = null, listening = false;
+var sessionFinal = "", voiceError = false;
+var MIC_LABEL = '🎙️ बोलकर बताइए <span class="en">(हिंदी में बोलिए)</span>';
+function setVoiceStatus(msg){ if(voiceStatus) voiceStatus.textContent = msg; }
+function micStopUI(){
+  listening = false;
+  if(micBtn){ micBtn.setAttribute("aria-pressed", "false"); micBtn.innerHTML = MIC_LABEL; }
+}
+if(!SR){
+  if(micBtn) micBtn.disabled = true;
+  setVoiceStatus("इस ब्राउज़र में आवाज़ से लिखना नहीं चलता — ऊपर बॉक्स में लिखिए।");
+} else if(micBtn){
+  micBtn.addEventListener("click", function(){
+    if(listening){ try{ rec.stop(); }catch(e){} return; }
+    stopSpeaking();
+    rec = new SR();
+    rec.lang = "hi-IN";
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    sessionFinal = ""; voiceError = false;
+    rec.onresult = function(ev){
+      var finalText = "", interim = "";
+      for(var i = ev.resultIndex; i < ev.results.length; i++){
+        if(ev.results[i].isFinal) finalText += ev.results[i][0].transcript;
+        else interim += ev.results[i][0].transcript;
+      }
+      var ta = $("symText");
+      if(finalText){
+        sessionFinal += (sessionFinal ? " " : "") + finalText.trim();
+        ta.value = (ta.value.trim() ? ta.value.trim() + " " : "") + finalText.trim();
+        setVoiceStatus("सुना गया: “" + finalText.trim() + "”");
+      } else if(interim){
+        setVoiceStatus("सुन रहा हूँ… " + interim);
+      }
+    };
+    rec.onerror = function(ev){
+      voiceError = true;
+      micStopUI();
+      if(ev.error === "not-allowed" || ev.error === "service-not-allowed"){
+        setVoiceStatus("माइक की इजाज़त नहीं मिली — ब्राउज़र में माइक ऑन करके फिर कोशिश कीजिए, या लिखिए।");
+      } else if(ev.error === "no-speech"){
+        setVoiceStatus("कुछ सुनाई नहीं दिया — फिर से बोलिए, या लिखिए।");
+      } else {
+        setVoiceStatus("आवाज़ नहीं चली (" + ev.error + ") — लिखकर बताइए।");
+      }
+    };
+    rec.onend = function(){
+      micStopUI();
+      /* voice-to-voice: बोलना खत्म होते ही एजेंट खुद चल जाए */
+      if(!voiceError && sessionFinal.trim()){
+        setVoiceStatus("सुना गया — एजेंट चल रहा है…");
+        excluded = {};
+        runAgent({});
+      }
+    };
+    try{
+      rec.start();
+      listening = true;
+      micBtn.setAttribute("aria-pressed", "true");
+      micBtn.textContent = "■ सुन रहा हूँ… रोकने के लिए दबाइए";
+      setVoiceStatus("सुन रहा हूँ… हिंदी में लक्षण बोलिए।");
+    }catch(e){
+      setVoiceStatus("आवाज़ शुरू नहीं हुई — लिखकर बताइए।");
+    }
+  });
+}
+
+/* ---------------- voice output (agent speaks the answer) ---------------- */
+var speakerBtn = $("speakerBtn");
+var voiceOutOn = true;
+var hindiVoice = null;
+function pickHindiVoice(){
+  if(!("speechSynthesis" in window)) return;
+  var voices = window.speechSynthesis.getVoices();
+  for(var i = 0; i < voices.length; i++){
+    if(voices[i].lang && voices[i].lang.toLowerCase().indexOf("hi") === 0){ hindiVoice = voices[i]; return; }
+  }
+  hindiVoice = null;
+}
+if("speechSynthesis" in window){
+  pickHindiVoice();
+  if(window.speechSynthesis.onvoiceschanged !== undefined){
+    window.speechSynthesis.onvoiceschanged = pickHindiVoice;
+  }
+}
+function stopSpeaking(){ try{ if("speechSynthesis" in window) window.speechSynthesis.cancel(); }catch(e){} }
+function stripTags(html){ return (html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(); }
+function speakResult(o){
+  if(!voiceOutOn || !("speechSynthesis" in window)) return;
+  var text = stripTags(o.title) + ". " + stripTags(o.body);
+  if(o.kind === "clarify" && o.question) text += " सवाल: " + stripTags(o.question);
+  if(o.urgent) text += " तुरंत KVK नोट: यह गंभीर मामला है — आज ही KVK के कृषि अधिकारी से संपर्क करें।";
+  if(!text.trim()) return;
+  try{
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "hi-IN";
+    u.rate = 0.95;
+    if(hindiVoice) u.voice = hindiVoice;
+    window.speechSynthesis.speak(u);
+  }catch(e){ /* बोलना न चला तो लिखा हुआ जवाब तो है ही */ }
+}
+if(speakerBtn){
+  if(!("speechSynthesis" in window)){
+    speakerBtn.disabled = true;
+    speakerBtn.textContent = "🔇 इस ब्राउज़र में बोलना नहीं चलता";
+  } else {
+    speakerBtn.addEventListener("click", function(){
+      voiceOutOn = !voiceOutOn;
+      speakerBtn.setAttribute("aria-pressed", String(voiceOutOn));
+      speakerBtn.innerHTML = voiceOutOn
+        ? '🔊 Agent बोलेगा <span class="en">(जवाब सुनिए)</span>'
+        : '🔇 Agent नहीं बोलेगा <span class="en">(सिर्फ लिखित जवाब)</span>';
+      if(!voiceOutOn) stopSpeaking();
+    });
+  }
+}
+
+/* ---------------- init ---------------- */
+$("runBtn").addEventListener("click", function(){ excluded = {}; runAgent({}); });
+$("undoBtnTop").addEventListener("click", resetAll);
+$("undoBtnAcct").addEventListener("click", undoDecision);
+renderChips(); renderChecks(); renderDemos();
+
+var params = new URLSearchParams(window.location.search);
+var demoParam = params.get("demo");
+if(demoParam && DEMOS[demoParam]){ applyDemo(demoParam); }
+</script>
+  </body>
+</html>
