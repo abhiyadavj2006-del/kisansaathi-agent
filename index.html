@@ -152,6 +152,7 @@
       .kwrow{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
       .kw{ font-size:13.5px; background:var(--green-soft); border:1px solid var(--line); border-radius:999px; padding:2px 10px; }
       .kw.miss{ background:transparent; color:var(--ink-soft); border-style:dashed; }
+      .kwlbl{ font-size:13.5px; font-weight:700; padding:2px 2px 2px 0; }
       .cand{ margin:8px 0 0; padding:0; list-style:none; font-size:15px; }
       .cand li{ display:flex; justify-content:space-between; gap:10px; padding:5px 0; border-bottom:1px dashed var(--line); }
       .cand li:last-child{ border-bottom:none; }
@@ -658,24 +659,30 @@ function runAgent(opts){
   var candHTML = '<ul class="cand">' + scored.slice(0,3).map(function(s){
     return "<li><span>" + s.issue.name + " <span class='en'>(" + s.issue.en + ")</span> <span class='sev sev-" + s.issue.sev + "'>" + SEV_HI[s.issue.sev] + "</span></span><b>" + s.score + "%</b></li>";
   }).join("") + "</ul>";
-  var kwHTML = "";
-  if(top && (top.matched.length || top.partial.length || top.viaTick)){
+  function kwRowFor(s, label){
     /* टिक किया गया लक्षण = उस रोग के कीवर्ड मिले हुए गिने जाते हैं (टिक ही सबूत है);
        आंशिक मिलान "आधा मिला" कहकर दिखाया जाता है, "नहीं मिला" कहकर नहीं। */
-    var dispMatched = top.matched.slice();
-    var dispPartial = top.partial.slice();
-    var dispMissed = top.missed.slice();
-    if(top.viaTick){
+    var dm = s.matched.slice(), dp = s.partial.slice(), dmiss = s.missed.slice();
+    if(s.viaTick){
       var seenKw = {};
-      dispMatched = [];
-      top.issue.keywords.forEach(function(k){ var nk = normDev(k); if(!seenKw[nk]){ seenKw[nk] = true; dispMatched.push(k); } });
-      dispPartial = []; dispMissed = [];
+      dm = [];
+      s.issue.keywords.forEach(function(k){ var nk = normDev(k); if(!seenKw[nk]){ seenKw[nk] = true; dm.push(k); } });
+      dp = []; dmiss = [];
     }
-    kwHTML = '<div class="kwrow">' +
-      dispMatched.map(function(k){ return '<span class="kw">✓ मिला: ' + k + "</span>"; }).join("") +
-      dispPartial.map(function(p){ return '<span class="kw half">◐ आधा मिला: ' + p.kw + "</span>"; }).join("") +
-      (top.viaTick ? '<span class="kw">✓ लक्षण टिक किया गया</span>' : "") +
-      dispMissed.slice(0,3).map(function(k){ return '<span class="kw miss">नहीं मिला: ' + k + "</span>"; }).join("") + "</div>";
+    return '<div class="kwrow">' +
+      (label ? '<span class="kwlbl">' + label + '</span>' : "") +
+      dm.map(function(k){ return '<span class="kw">✓ मिला: ' + k + "</span>"; }).join("") +
+      dp.map(function(p){ return '<span class="kw half">◐ आधा मिला: ' + p.kw + "</span>"; }).join("") +
+      (s.viaTick ? '<span class="kw">✓ लक्षण टिक किया गया</span>' : "") +
+      dmiss.slice(0,3).map(function(k){ return '<span class="kw miss">नहीं मिला: ' + k + "</span>"; }).join("") + "</div>";
+  }
+  var kwHTML = "";
+  if(top && (top.matched.length || top.partial.length || top.viaTick)){
+    kwHTML = kwRowFor(top, "");
+    /* दो रोग बराबर पास हों तो दूसरे के कीवर्ड भी दिखाओ — वरना ट्रेल अधूरी लगती है। */
+    if(second && second.score >= 60 && (top.score - second.score) <= 5 && (second.matched.length || second.partial.length || second.viaTick)){
+      kwHTML += kwRowFor(second, "दूसरा रोग: " + second.issue.name);
+    }
   }
   steps.push(stepHTML("D2","मिलान (Matching)",
     top && top.score > 0 ? ("सबसे पास: " + top.issue.name + " (" + top.issue.en + ")") : "कोई रोग साफ़ नहीं मिला",
@@ -1011,7 +1018,7 @@ if(speakerBtn){
       speakerBtn.setAttribute("aria-pressed", String(voiceOutOn));
       speakerBtn.innerHTML = voiceOutOn
         ? '🔊 Agent बोलेगा <span class="en">(जवाब सुनिए)</span>'
-        : '🔕 Agent नहीं बोलेगा <span class="en">(सिर्फ लिखित जवाब)</span>';
+        : 'आवाज़ बंद <span class="en">(सिर्फ लिखित जवाब)</span>';
       if(!voiceOutOn) stopSpeaking();
     });
   }
